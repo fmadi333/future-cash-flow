@@ -63,12 +63,20 @@ const Index = () => {
   const { toast } = useToast();
 
   const calculateBalances = (trans: Transaction[]): Transaction[] => {
-    return trans
-      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
-      .map((t, i) => ({
+    // First sort transactions by date
+    const sortedTransactions = [...trans].sort((a, b) => 
+      new Date(a.date).getTime() - new Date(b.date).getTime()
+    );
+    
+    // Calculate running balance for each transaction
+    let runningBalance = 0;
+    return sortedTransactions.map((t) => {
+      runningBalance += t.amount;
+      return {
         ...t,
-        balance: t.amount + (i > 0 ? trans[i - 1].balance : 0),
-      }));
+        balance: runningBalance
+      };
+    });
   };
 
   const handleAddTransaction = (
@@ -77,7 +85,7 @@ const Index = () => {
     const transaction: Transaction = {
       ...newTransaction,
       id: uuidv4(),
-      balance: 0,
+      balance: 0, // This will be calculated by calculateBalances
     };
 
     let newTransactions: Transaction[];
