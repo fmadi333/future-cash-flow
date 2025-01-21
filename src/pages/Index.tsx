@@ -16,6 +16,8 @@ const generateRecurringTransactions = (
 
   while (isBefore(currentDate, endDate)) {
     let nextDate: Date;
+    const currentDay = currentDate.getDate();
+    
     switch (transaction.recurrence) {
       case 'weekly':
         nextDate = addDays(currentDate, 7);
@@ -24,7 +26,12 @@ const generateRecurringTransactions = (
         nextDate = addDays(currentDate, 14);
         break;
       case 'monthly':
+        // Preserve the same day of the month
         nextDate = addMonths(currentDate, 1);
+        // Ensure we keep the same day of month when possible
+        if (nextDate.getDate() !== currentDay) {
+          nextDate.setDate(currentDay);
+        }
         break;
       case 'yearly':
         nextDate = addYears(currentDate, 1);
@@ -52,6 +59,7 @@ const generateRecurringTransactions = (
 const Index = () => {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [hasInitialBalance, setHasInitialBalance] = useState(false);
+  const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
   const { toast } = useToast();
 
   const calculateBalances = (trans: Transaction[]): Transaction[] => {
@@ -111,10 +119,47 @@ const Index = () => {
   };
 
   const handleEditTransaction = (editedTransaction: Transaction) => {
+    setEditingTransaction(editedTransaction);
+  };
+
+  const handleUpdateTransaction = (
+    updatedTransaction: Omit<Transaction, 'id' | 'balance'>
+  ) => {
+    if (!editingTransaction) return;
+
     setTransactions((prev) => {
-      const filtered = prev.filter((t) => t.id !== editedTransaction.id);
-      return calculateBalances([...filtered, editedTransaction]);
+      // Remove the old transaction and its recurring instances
+      const baseDate = new Date(editingTransaction.date);
+      const filtered = prev.filter((t) => {
+        if (t.id === editingTransaction.id) return false;
+        // If it's a recurring transaction, remove future occurrences
+        if (editingTransaction.recurrence !== 'none' && t.description === editingTransaction.description) {
+          const tDate = new Date(t.date);
+          return tDate < baseDate;
+        }
+        return true;
+      });
+
+      // Create the updated transaction
+      const transaction: Transaction = {
+        ...updatedTransaction,
+        id: editingTransaction.id,
+        balance: 0,
+      };
+
+      // Generate new recurring transactions if needed
+      let newTransactions: Transaction[];
+      if (transaction.recurrence !== 'none') {
+        newTransactions = generateRecurringTransactions(transaction, 18);
+      } else {
+        newTransactions = [transaction];
+      }
+
+      const updated = calculateBalances([...filtered, ...newTransactions]);
+      return updated;
     });
+
+    setEditingTransaction(null);
     
     toast({
       title: "Transaction updated",
@@ -124,7 +169,21 @@ const Index = () => {
 
   const handleDeleteTransaction = (id: string) => {
     setTransactions((prev) => {
-      const filtered = prev.filter((t) => t.id !== id);
+      const transaction = prev.find(t => t.id === id);
+      if (!transaction) return prev;
+
+      // Remove the transaction and its recurring instances
+      const baseDate = new Date(transaction.date);
+      const filtered = prev.filter((t) => {
+        if (t.id === id) return false;
+        // If it's a recurring transaction, remove future occurrences
+        if (transaction.recurrence !== 'none' && t.description === transaction.description) {
+          const tDate = new Date(t.date);
+          return tDate < baseDate;
+        }
+        return true;
+      });
+
       return calculateBalances(filtered);
     });
     
@@ -161,7 +220,11 @@ const Index = () => {
         </div>
         
         <div className="mb-8">
-          <TransactionForm onSubmit={handleAddTransaction} />
+          <TransactionForm 
+            onSubmit={editingTransaction ? handleUpdateTransaction : handleAddTransaction}
+            initialData={editingTransaction}
+            onCancel={editingTransaction ? () => setEditingTransaction(null) : undefined}
+          />
         </div>
 
         <div className="bg-white rounded-lg shadow-sm p-6">
