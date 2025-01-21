@@ -64,81 +64,85 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
     }
   };
 
-  const dialogContent = (
-    <DialogContent className="sm:max-w-[425px]">
-      <DialogHeader>
-        <DialogTitle>
-          {isInitialBalance ? 'Set Initial Balance' : (initialData ? 'Edit Transaction' : 'Add New Transaction')}
-        </DialogTitle>
-      </DialogHeader>
-      <form onSubmit={handleSubmit} className="space-y-4">
+  const formContent = (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="space-y-2">
+        <Label htmlFor="date">Date</Label>
+        <Input
+          id="date"
+          type="date"
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+          required
+        />
+      </div>
+      {!isInitialBalance && (
         <div className="space-y-2">
-          <Label htmlFor="date">Date</Label>
+          <Label htmlFor="description">Description</Label>
           <Input
-            id="date"
-            type="date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
+            id="description"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Enter description"
             required
           />
         </div>
-        {!isInitialBalance && (
-          <div className="space-y-2">
-            <Label htmlFor="description">Description</Label>
-            <Input
-              id="description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Enter description"
-              required
-            />
-          </div>
-        )}
+      )}
+      <div className="space-y-2">
+        <Label htmlFor="amount">Amount</Label>
+        <Input
+          id="amount"
+          type="number"
+          step="0.01"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+          placeholder="Enter amount"
+          required
+        />
+      </div>
+      {!isInitialBalance && (
         <div className="space-y-2">
-          <Label htmlFor="amount">Amount</Label>
-          <Input
-            id="amount"
-            type="number"
-            step="0.01"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            placeholder="Enter amount"
-            required
-          />
+          <Label>Recurrence</Label>
+          <Select value={recurrence} onValueChange={(value: RecurrenceType) => setRecurrence(value)}>
+            <SelectTrigger>
+              <SelectValue placeholder="Select recurrence" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">One-time</SelectItem>
+              <SelectItem value="weekly">Weekly</SelectItem>
+              <SelectItem value="biweekly">Biweekly</SelectItem>
+              <SelectItem value="monthly">Monthly</SelectItem>
+              <SelectItem value="yearly">Yearly</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
-        {!isInitialBalance && (
-          <div className="space-y-2">
-            <Label>Recurrence</Label>
-            <Select value={recurrence} onValueChange={(value: RecurrenceType) => setRecurrence(value)}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select recurrence" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">One-time</SelectItem>
-                <SelectItem value="weekly">Weekly</SelectItem>
-                <SelectItem value="biweekly">Biweekly</SelectItem>
-                <SelectItem value="monthly">Monthly</SelectItem>
-                <SelectItem value="yearly">Yearly</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        )}
-        <div className="flex gap-2">
-          <Button type="submit" className="flex-1">
-            {isInitialBalance ? 'Set Balance' : (initialData ? 'Update' : 'Add Transaction')}
+      )}
+      <div className="flex gap-2">
+        <Button type="submit" className="flex-1">
+          {isInitialBalance ? 'Set Balance' : (initialData ? 'Update' : 'Add Transaction')}
+        </Button>
+        {onCancel && (
+          <Button type="button" variant="outline" onClick={handleCancel}>
+            Cancel
           </Button>
-          {onCancel && (
-            <Button type="button" variant="outline" onClick={handleCancel}>
-              Cancel
-            </Button>
-          )}
-        </div>
-      </form>
-    </DialogContent>
+        )}
+      </div>
+    </form>
   );
 
   if (initialData) {
-    return dialogContent;
+    return (
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              Edit Transaction
+            </DialogTitle>
+          </DialogHeader>
+          {formContent}
+        </DialogContent>
+      </Dialog>
+    );
   }
 
   return (
@@ -149,7 +153,14 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
           {isInitialBalance ? 'Set Initial Balance' : 'Add Transaction'}
         </Button>
       </DialogTrigger>
-      {dialogContent}
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>
+            {isInitialBalance ? 'Set Initial Balance' : 'Add New Transaction'}
+          </DialogTitle>
+        </DialogHeader>
+        {formContent}
+      </DialogContent>
     </Dialog>
   );
 };
