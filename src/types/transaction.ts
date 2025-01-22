@@ -2,9 +2,11 @@ export type RecurrenceType = 'none' | 'weekly' | 'biweekly' | 'monthly' | 'yearl
 
 export interface Transaction {
   id: string;
+  user_id?: string;
   date: string;
   description: string;
   amount: number;
   recurrence: RecurrenceType;
   balance: number;
+  created_at?: string;
 }

@@ -8,6 +8,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { LogOut } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 const generateRecurringTransactions = (
   transaction: Transaction,
@@ -62,12 +63,36 @@ const Index = () => {
   const [hasInitialBalance, setHasInitialBalance] = useState(false);
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
   const { toast } = useToast();
+  const navigate = useNavigate();
+  const [user, setUser] = useState<{ id: string } | null>(null);
 
   useEffect(() => {
-    fetchTransactions();
+    checkUser();
   }, []);
 
+  useEffect(() => {
+    if (user) {
+      fetchTransactions();
+    }
+  }, [user]);
+
+  const checkUser = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        navigate('/auth');
+        return;
+      }
+      setUser(user);
+    } catch (error: any) {
+      console.error('Error checking user:', error);
+      navigate('/auth');
+    }
+  };
+
   const fetchTransactions = async () => {
+    if (!user) return;
+
     try {
       const { data, error } = await supabase
         .from('transactions')
@@ -80,6 +105,7 @@ const Index = () => {
         const mappedTransactions = data.map(t => ({
           ...t,
           amount: Number(t.amount),
+          balance: 0, // We'll calculate this next
         }));
         setTransactions(calculateBalances(mappedTransactions));
         setHasInitialBalance(true);
@@ -111,11 +137,14 @@ const Index = () => {
   const handleAddTransaction = async (
     newTransaction: Omit<Transaction, 'id' | 'balance'>
   ) => {
+    if (!user) return;
+
     try {
       const transaction: Transaction = {
         ...newTransaction,
         id: uuidv4(),
         balance: 0,
+        user_id: user.id,
       };
 
       let newTransactions: Transaction[];
@@ -132,6 +161,7 @@ const Index = () => {
           description: t.description,
           amount: t.amount,
           recurrence: t.recurrence,
+          user_id: user.id,
         })));
 
       if (error) throw error;
@@ -154,12 +184,15 @@ const Index = () => {
   const handleInitialBalance = async (
     transaction: Omit<Transaction, 'id' | 'balance'>
   ) => {
+    if (!user) return;
+
     try {
       const initialTransaction = {
         date: transaction.date,
         description: 'Initial Balance',
         amount: transaction.amount,
         recurrence: 'none' as RecurrenceType,
+        user_id: user.id,
       };
 
       const { error } = await supabase
@@ -184,14 +217,14 @@ const Index = () => {
     }
   };
 
-  const handleEditTransaction = (editedTransaction: Transaction) => {
-    setEditingTransaction(editedTransaction);
+  const handleEditTransaction = (transaction: Transaction) => {
+    setEditingTransaction(transaction);
   };
 
   const handleUpdateTransaction = async (
     updatedTransaction: Omit<Transaction, 'id' | 'balance'>
   ) => {
-    if (!editingTransaction) return;
+    if (!editingTransaction || !user) return;
 
     try {
       if (editingTransaction.recurrence !== 'none') {
@@ -215,6 +248,7 @@ const Index = () => {
         ...updatedTransaction,
         id: editingTransaction.id,
         balance: 0,
+        user_id: user.id,
       };
 
       let newTransactions: Transaction[];
@@ -231,6 +265,7 @@ const Index = () => {
           description: t.description,
           amount: t.amount,
           recurrence: t.recurrence,
+          user_id: user.id,
         })));
 
       if (insertError) throw insertError;
@@ -252,6 +287,8 @@ const Index = () => {
   };
 
   const handleDeleteTransaction = async (id: string) => {
+    if (!user) return;
+
     try {
       const transaction = transactions.find(t => t.id === id);
       if (!transaction) return;
@@ -292,6 +329,7 @@ const Index = () => {
     try {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
+      navigate('/auth');
     } catch (error: any) {
       toast({
         title: "Error signing out",
