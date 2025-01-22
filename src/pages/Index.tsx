@@ -5,6 +5,9 @@ import { Transaction, RecurrenceType } from '@/types/transaction';
 import { addDays, addMonths, addYears, isBefore } from 'date-fns';
 import { v4 as uuidv4 } from 'uuid';
 import { useToast } from '@/components/ui/use-toast';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import { LogOut } from 'lucide-react';
 
 const generateRecurringTransactions = (
   transaction: Transaction,
@@ -26,9 +29,7 @@ const generateRecurringTransactions = (
         nextDate = addDays(currentDate, 14);
         break;
       case 'monthly':
-        // Preserve the same day of the month
         nextDate = addMonths(currentDate, 1);
-        // Ensure we keep the same day of month when possible
         if (nextDate.getDate() !== currentDay) {
           nextDate.setDate(currentDay);
         }
@@ -46,7 +47,7 @@ const generateRecurringTransactions = (
         ...transaction,
         id: uuidv4(),
         date: nextDate.toISOString().split('T')[0],
-        balance: 0, // Will be calculated later
+        balance: 0,
       });
     } else {
       break;
@@ -62,13 +63,41 @@ const Index = () => {
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
   const { toast } = useToast();
 
+  useEffect(() => {
+    fetchTransactions();
+  }, []);
+
+  const fetchTransactions = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('transactions')
+        .select('*')
+        .order('date', { ascending: true });
+
+      if (error) throw error;
+
+      if (data && data.length > 0) {
+        const mappedTransactions = data.map(t => ({
+          ...t,
+          amount: Number(t.amount),
+        }));
+        setTransactions(calculateBalances(mappedTransactions));
+        setHasInitialBalance(true);
+      }
+    } catch (error: any) {
+      toast({
+        title: "Error fetching transactions",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  };
+
   const calculateBalances = (trans: Transaction[]): Transaction[] => {
-    // First sort transactions by date
     const sortedTransactions = [...trans].sort((a, b) => 
       new Date(a.date).getTime() - new Date(b.date).getTime()
     );
     
-    // Calculate running balance for each transaction
     let runningBalance = 0;
     return sortedTransactions.map((t) => {
       runningBalance += t.amount;
@@ -79,83 +108,16 @@ const Index = () => {
     });
   };
 
-  const handleAddTransaction = (
+  const handleAddTransaction = async (
     newTransaction: Omit<Transaction, 'id' | 'balance'>
   ) => {
-    const transaction: Transaction = {
-      ...newTransaction,
-      id: uuidv4(),
-      balance: 0, // This will be calculated by calculateBalances
-    };
-
-    let newTransactions: Transaction[];
-    if (transaction.recurrence !== 'none') {
-      newTransactions = generateRecurringTransactions(transaction, 18);
-    } else {
-      newTransactions = [transaction];
-    }
-
-    setTransactions((prev) => {
-      const updated = calculateBalances([...prev, ...newTransactions]);
-      return updated;
-    });
-
-    toast({
-      title: "Transaction added",
-      description: "Your transaction has been successfully added.",
-    });
-  };
-
-  const handleInitialBalance = (
-    transaction: Omit<Transaction, 'id' | 'balance'>
-  ) => {
-    const initialTransaction: Transaction = {
-      ...transaction,
-      id: uuidv4(),
-      description: 'Initial Balance',
-      recurrence: 'none',
-      balance: transaction.amount,
-    };
-
-    setTransactions([initialTransaction]);
-    setHasInitialBalance(true);
-    
-    toast({
-      title: "Initial balance set",
-      description: "Your initial balance has been set successfully.",
-    });
-  };
-
-  const handleEditTransaction = (editedTransaction: Transaction) => {
-    setEditingTransaction(editedTransaction);
-  };
-
-  const handleUpdateTransaction = (
-    updatedTransaction: Omit<Transaction, 'id' | 'balance'>
-  ) => {
-    if (!editingTransaction) return;
-
-    setTransactions((prev) => {
-      // Remove the old transaction and its recurring instances
-      const baseDate = new Date(editingTransaction.date);
-      const filtered = prev.filter((t) => {
-        if (t.id === editingTransaction.id) return false;
-        // If it's a recurring transaction, remove future occurrences
-        if (editingTransaction.recurrence !== 'none' && t.description === editingTransaction.description) {
-          const tDate = new Date(t.date);
-          return tDate < baseDate;
-        }
-        return true;
-      });
-
-      // Create the updated transaction
+    try {
       const transaction: Transaction = {
-        ...updatedTransaction,
-        id: editingTransaction.id,
+        ...newTransaction,
+        id: uuidv4(),
         balance: 0,
       };
 
-      // Generate new recurring transactions if needed
       let newTransactions: Transaction[];
       if (transaction.recurrence !== 'none') {
         newTransactions = generateRecurringTransactions(transaction, 18);
@@ -163,42 +125,180 @@ const Index = () => {
         newTransactions = [transaction];
       }
 
-      const updated = calculateBalances([...filtered, ...newTransactions]);
-      return updated;
-    });
+      const { error } = await supabase
+        .from('transactions')
+        .insert(newTransactions.map(t => ({
+          date: t.date,
+          description: t.description,
+          amount: t.amount,
+          recurrence: t.recurrence,
+        })));
 
-    setEditingTransaction(null);
-    
-    toast({
-      title: "Transaction updated",
-      description: "Your transaction has been successfully updated.",
-    });
+      if (error) throw error;
+
+      await fetchTransactions();
+
+      toast({
+        title: "Transaction added",
+        description: "Your transaction has been successfully added.",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Error adding transaction",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
   };
 
-  const handleDeleteTransaction = (id: string) => {
-    setTransactions((prev) => {
-      const transaction = prev.find(t => t.id === id);
-      if (!transaction) return prev;
+  const handleInitialBalance = async (
+    transaction: Omit<Transaction, 'id' | 'balance'>
+  ) => {
+    try {
+      const initialTransaction = {
+        date: transaction.date,
+        description: 'Initial Balance',
+        amount: transaction.amount,
+        recurrence: 'none' as RecurrenceType,
+      };
 
-      // Remove the transaction and its recurring instances
-      const baseDate = new Date(transaction.date);
-      const filtered = prev.filter((t) => {
-        if (t.id === id) return false;
-        // If it's a recurring transaction, remove future occurrences
-        if (transaction.recurrence !== 'none' && t.description === transaction.description) {
-          const tDate = new Date(t.date);
-          return tDate < baseDate;
-        }
-        return true;
+      const { error } = await supabase
+        .from('transactions')
+        .insert(initialTransaction);
+
+      if (error) throw error;
+
+      await fetchTransactions();
+      setHasInitialBalance(true);
+      
+      toast({
+        title: "Initial balance set",
+        description: "Your initial balance has been set successfully.",
       });
+    } catch (error: any) {
+      toast({
+        title: "Error setting initial balance",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  };
 
-      return calculateBalances(filtered);
-    });
-    
-    toast({
-      title: "Transaction deleted",
-      description: "Your transaction has been successfully deleted.",
-    });
+  const handleEditTransaction = (editedTransaction: Transaction) => {
+    setEditingTransaction(editedTransaction);
+  };
+
+  const handleUpdateTransaction = async (
+    updatedTransaction: Omit<Transaction, 'id' | 'balance'>
+  ) => {
+    if (!editingTransaction) return;
+
+    try {
+      if (editingTransaction.recurrence !== 'none') {
+        const { error: deleteError } = await supabase
+          .from('transactions')
+          .delete()
+          .eq('description', editingTransaction.description)
+          .gte('date', editingTransaction.date);
+
+        if (deleteError) throw deleteError;
+      } else {
+        const { error: deleteError } = await supabase
+          .from('transactions')
+          .delete()
+          .eq('id', editingTransaction.id);
+
+        if (deleteError) throw deleteError;
+      }
+
+      const transaction: Transaction = {
+        ...updatedTransaction,
+        id: editingTransaction.id,
+        balance: 0,
+      };
+
+      let newTransactions: Transaction[];
+      if (transaction.recurrence !== 'none') {
+        newTransactions = generateRecurringTransactions(transaction, 18);
+      } else {
+        newTransactions = [transaction];
+      }
+
+      const { error: insertError } = await supabase
+        .from('transactions')
+        .insert(newTransactions.map(t => ({
+          date: t.date,
+          description: t.description,
+          amount: t.amount,
+          recurrence: t.recurrence,
+        })));
+
+      if (insertError) throw insertError;
+
+      await fetchTransactions();
+      setEditingTransaction(null);
+      
+      toast({
+        title: "Transaction updated",
+        description: "Your transaction has been successfully updated.",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Error updating transaction",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleDeleteTransaction = async (id: string) => {
+    try {
+      const transaction = transactions.find(t => t.id === id);
+      if (!transaction) return;
+
+      if (transaction.recurrence !== 'none') {
+        const { error } = await supabase
+          .from('transactions')
+          .delete()
+          .eq('description', transaction.description)
+          .gte('date', transaction.date);
+
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from('transactions')
+          .delete()
+          .eq('id', id);
+
+        if (error) throw error;
+      }
+
+      await fetchTransactions();
+      
+      toast({
+        title: "Transaction deleted",
+        description: "Your transaction has been successfully deleted.",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Error deleting transaction",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleSignOut = async () => {
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+    } catch (error: any) {
+      toast({
+        title: "Error signing out",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
   };
 
   if (!hasInitialBalance) {
@@ -220,11 +320,21 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-4xl mx-auto px-4">
-        <div className="mb-8">
-          <h1 className="text-3xl font-semibold mb-2">Cash Flow Forecast</h1>
-          <p className="text-gray-600">
-            Track and forecast your cash flow for the next 18 months
-          </p>
+        <div className="flex justify-between items-center mb-8">
+          <div>
+            <h1 className="text-3xl font-semibold mb-2">Cash Flow Forecast</h1>
+            <p className="text-gray-600">
+              Track and forecast your cash flow for the next 18 months
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            onClick={handleSignOut}
+            className="gap-2"
+          >
+            <LogOut className="h-4 w-4" />
+            Sign Out
+          </Button>
         </div>
         
         <div className="mb-8">
