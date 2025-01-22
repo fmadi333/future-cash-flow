@@ -4,6 +4,7 @@ import { Transaction, RecurrenceType } from '@/types/transaction';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/components/ui/use-toast';
 import { v4 as uuidv4 } from 'uuid';
+import { generateRecurringTransactions } from '@/utils/transactionUtils';
 
 export const useTransactions = () => {
   const [transactions, setTransactions] = useState<Transaction[]>([]);

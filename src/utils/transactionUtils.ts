@@ -1,4 +1,4 @@
-import { Transaction } from '@/types/transaction';
+import { Transaction, RecurrenceType } from '@/types/transaction';
 import { addDays, addMonths, addYears, isBefore } from 'date-fns';
 import { v4 as uuidv4 } from 'uuid';
 
