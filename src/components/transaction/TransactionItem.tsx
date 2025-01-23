@@ -20,6 +20,13 @@ export const TransactionItem: React.FC<TransactionItemProps> = ({
 }) => {
   const isLastOfMonth = isLastDayOfMonth(new Date(transaction.date));
 
+  const formatAmount = (amount: number) => {
+    return amount.toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  };
+
   return (
     <div
       className={cn(
@@ -46,7 +53,7 @@ export const TransactionItem: React.FC<TransactionItemProps> = ({
           )}
         >
           {transaction.amount >= 0 ? '+' : ''}
-          ${transaction.amount.toFixed(2)}
+          ${formatAmount(Math.abs(transaction.amount))}
         </span>
         <span 
           className={cn(
@@ -54,7 +61,7 @@ export const TransactionItem: React.FC<TransactionItemProps> = ({
             (isLastOfMonth || isLastTransaction) && "text-blue-600 font-bold"
           )}
         >
-          ${transaction.balance.toFixed(2)}
+          ${formatAmount(transaction.balance)}
         </span>
         <div className="flex gap-2">
           <Button

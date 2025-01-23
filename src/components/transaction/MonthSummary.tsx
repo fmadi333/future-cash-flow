@@ -5,9 +5,16 @@ interface MonthSummaryProps {
 }
 
 export const MonthSummary: React.FC<MonthSummaryProps> = ({ balance }) => {
+  const formatAmount = (amount: number) => {
+    return amount.toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  };
+
   return (
     <div className="text-right text-sm text-gray-600 pr-4">
-      Month-end balance: <span className="font-semibold text-blue-600">${balance.toFixed(2)}</span>
+      Month-end balance: <span className="font-semibold text-blue-600">${formatAmount(balance)}</span>
     </div>
   );
 };

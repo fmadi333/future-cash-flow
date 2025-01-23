@@ -38,10 +38,12 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    // Remove any existing commas before parsing
+    const cleanAmount = amount.replace(/,/g, '');
     onSubmit({
       date,
       description: description || 'Initial Balance',
-      amount: parseFloat(amount),
+      amount: parseFloat(cleanAmount),
       recurrence,
     });
     if (!isInitialBalance) {
@@ -51,6 +53,12 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
       setRecurrence('none');
     }
     setOpen(false);
+  };
+
+  const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    // Remove any non-numeric characters except decimal point and minus sign
+    const value = e.target.value.replace(/[^\d.-]/g, '');
+    setAmount(value);
   };
 
   const handleCancel = () => {
@@ -95,7 +103,7 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
           type="number"
           step="0.01"
           value={amount}
-          onChange={(e) => setAmount(e.target.value)}
+          onChange={handleAmountChange}
           placeholder="Enter amount"
           required
         />
