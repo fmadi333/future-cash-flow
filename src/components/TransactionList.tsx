@@ -34,7 +34,7 @@ export const TransactionList: React.FC<TransactionListProps> = ({
         
         return (
           <div key={monthKey} className="space-y-4">
-            <h2 className="text-xl font-semibold text-gray-800 sticky top-0 bg-white py-2 z-10">
+            <h2 className="text-xl font-semibold text-gray-800 sticky top-0 bg-white py-2 z-0">
               {format(monthDate, 'MMMM yyyy')}
             </h2>
             
