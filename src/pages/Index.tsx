@@ -23,18 +23,22 @@ const Index = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-4xl mx-auto px-4">
-        <Header onSignOut={handleSignOut} />
-        
-        <div className="mb-8">
-          <TransactionForm 
-            onSubmit={editingTransaction ? handleUpdateTransaction : handleAddTransaction}
-            initialData={editingTransaction}
-            onCancel={editingTransaction ? () => handleEditTransaction(null) : undefined}
-          />
+    <div className="min-h-screen bg-gray-50">
+      <div className="sticky top-0 z-10 bg-gray-50 shadow-sm">
+        <div className="max-w-4xl mx-auto px-4 py-8">
+          <Header onSignOut={handleSignOut} />
+          
+          <div className="mb-8">
+            <TransactionForm 
+              onSubmit={editingTransaction ? handleUpdateTransaction : handleAddTransaction}
+              initialData={editingTransaction}
+              onCancel={editingTransaction ? () => handleEditTransaction(null) : undefined}
+            />
+          </div>
         </div>
+      </div>
 
+      <div className="max-w-4xl mx-auto px-4 pb-8">
         <div className="bg-white rounded-lg shadow-sm p-6">
           <TransactionList
             transactions={transactions}
