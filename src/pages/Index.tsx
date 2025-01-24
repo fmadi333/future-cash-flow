@@ -26,14 +26,14 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="sticky top-0 z-10 bg-gray-50 shadow-sm">
-        <div className="max-w-4xl mx-auto px-4 py-8">
+        <div className="max-w-4xl mx-auto px-4 py-4 sm:py-8">
           <Header onSignOut={handleSignOut} />
           
-          <div className="mt-8">
+          <div className="mt-6 sm:mt-8">
             <FinancialMetrics transactions={transactions} />
           </div>
           
-          <div className="mb-8">
+          <div className="mb-6 sm:mb-8">
             <TransactionForm 
               onSubmit={editingTransaction ? handleUpdateTransaction : handleAddTransaction}
               initialData={editingTransaction}
@@ -43,8 +43,8 @@ const Index = () => {
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto px-4 pb-8">
-        <div className="bg-white rounded-lg shadow-sm p-6">
+      <div className="max-w-4xl mx-auto px-4 pb-6 sm:pb-8">
+        <div className="bg-white rounded-lg shadow-sm p-4 sm:p-6">
           <TransactionList
             transactions={transactions}
             onEdit={handleEditTransaction}

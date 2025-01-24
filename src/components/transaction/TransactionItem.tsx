@@ -30,39 +30,41 @@ export const TransactionItem: React.FC<TransactionItemProps> = ({
   return (
     <div
       className={cn(
-        "flex items-center justify-between p-4 bg-white rounded-lg shadow-sm border transition-all hover:shadow-md",
+        "flex flex-col sm:flex-row sm:items-center justify-between p-4 bg-white rounded-lg shadow-sm border transition-all hover:shadow-md gap-3 sm:gap-4",
         isLastOfMonth || isLastTransaction ? "border-blue-200" : "border-gray-100"
       )}
     >
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-4">
           <span className="text-sm text-gray-500">
             {format(new Date(transaction.date), 'MMM d, yyyy')}
           </span>
-          <span className="text-sm px-2 py-1 bg-gray-100 rounded-full">
+          <span className="text-xs sm:text-sm px-2 py-1 bg-gray-100 rounded-full">
             {transaction.recurrence !== 'none' ? transaction.recurrence : 'one-time'}
           </span>
         </div>
         <p className="mt-1 text-sm font-medium truncate">{transaction.description}</p>
       </div>
-      <div className="flex items-center gap-4">
-        <span
-          className={cn(
-            "text-right tabular-nums",
-            transaction.amount >= 0 ? "text-green-600" : "text-red-600"
-          )}
-        >
-          {transaction.amount >= 0 ? '+' : ''}
-          ${formatAmount(Math.abs(transaction.amount))}
-        </span>
-        <span 
-          className={cn(
-            "text-right font-medium tabular-nums w-32",
-            (isLastOfMonth || isLastTransaction) && "text-blue-600 font-bold"
-          )}
-        >
-          ${formatAmount(transaction.balance)}
-        </span>
+      <div className="flex items-center justify-between sm:justify-end gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+          <span
+            className={cn(
+              "text-right tabular-nums",
+              transaction.amount >= 0 ? "text-green-600" : "text-red-600"
+            )}
+          >
+            {transaction.amount >= 0 ? '+' : ''}
+            ${formatAmount(Math.abs(transaction.amount))}
+          </span>
+          <span 
+            className={cn(
+              "text-right font-medium tabular-nums",
+              (isLastOfMonth || isLastTransaction) && "text-blue-600 font-bold"
+            )}
+          >
+            ${formatAmount(transaction.balance)}
+          </span>
+        </div>
         <div className="flex gap-2">
           <Button
             variant="ghost"

@@ -57,20 +57,20 @@ export const FinancialMetrics: React.FC<FinancialMetricsProps> = ({ transactions
   };
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8 p-4 bg-white rounded-lg shadow-sm">
-      <div className="space-y-1">
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+      <div className="p-4 bg-white rounded-lg shadow-sm space-y-1">
         <div className="text-sm text-gray-500">Highest Balance</div>
         <div className="font-semibold text-green-600">${formatAmount(metrics.highest.balance)}</div>
         <div className="text-xs text-gray-400">{formatDate(metrics.highest.date)}</div>
       </div>
       
-      <div className="space-y-1">
+      <div className="p-4 bg-white rounded-lg shadow-sm space-y-1">
         <div className="text-sm text-gray-500">Lowest Balance</div>
         <div className="font-semibold text-red-600">${formatAmount(metrics.lowest.balance)}</div>
         <div className="text-xs text-gray-400">{formatDate(metrics.lowest.date)}</div>
       </div>
       
-      <div className="space-y-1">
+      <div className="p-4 bg-white rounded-lg shadow-sm space-y-1">
         <div className="text-sm text-gray-500">Average Balance</div>
         <div className="font-semibold text-blue-600">${formatAmount(metrics.average)}</div>
         <div className="text-xs text-gray-400">Over next 18 months</div>
