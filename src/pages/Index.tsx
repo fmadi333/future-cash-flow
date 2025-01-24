@@ -3,6 +3,7 @@ import { TransactionForm } from '@/components/TransactionForm';
 import { TransactionList } from '@/components/TransactionList';
 import { InitialBalanceForm } from '@/components/InitialBalanceForm';
 import { Header } from '@/components/Header';
+import { FinancialMetrics } from '@/components/transaction/FinancialMetrics';
 import { useTransactions } from '@/hooks/useTransactions';
 
 const Index = () => {
@@ -27,6 +28,10 @@ const Index = () => {
       <div className="sticky top-0 z-10 bg-gray-50 shadow-sm">
         <div className="max-w-4xl mx-auto px-4 py-8">
           <Header onSignOut={handleSignOut} />
+          
+          <div className="mt-8">
+            <FinancialMetrics transactions={transactions} />
+          </div>
           
           <div className="mb-8">
             <TransactionForm 
