@@ -37,12 +37,15 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const cleanAmount = amount.replace(/,/g, '');
+    
+    // Ensure we're using the date as-is without any timezone conversion
     onSubmit({
-      date,
+      date: date,
       description: description || 'Initial Balance',
       amount: parseFloat(cleanAmount),
       recurrence,
     });
+    
     if (!isInitialBalance) {
       setDate(new Date().toISOString().split('T')[0]);
       setDescription('');

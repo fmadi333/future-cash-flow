@@ -101,6 +101,7 @@ export const useTransactions = () => {
         newTransactions = [transaction];
       }
 
+      // Ensure we're using the date as-is without any timezone conversion
       const { error } = await supabase
         .from('transactions')
         .insert(newTransactions.map(t => ({
