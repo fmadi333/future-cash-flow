@@ -1,6 +1,6 @@
 import React from 'react';
 import { Transaction } from '@/types/transaction';
-import { format, isLastDayOfMonth } from 'date-fns';
+import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { Edit2, Trash2 } from 'lucide-react';
 import { Button } from '../ui/button';
@@ -14,12 +14,9 @@ interface TransactionItemProps {
 
 export const TransactionItem: React.FC<TransactionItemProps> = ({
   transaction,
-  isLastTransaction,
   onEdit,
   onDelete,
 }) => {
-  const isLastOfMonth = isLastDayOfMonth(new Date(transaction.date));
-
   const formatAmount = (amount: number) => {
     return amount.toLocaleString('en-US', {
       minimumFractionDigits: 2,
@@ -30,8 +27,7 @@ export const TransactionItem: React.FC<TransactionItemProps> = ({
   return (
     <div
       className={cn(
-        "flex flex-col sm:flex-row sm:items-center justify-between p-4 bg-white rounded-lg shadow-sm border transition-all hover:shadow-md gap-3 sm:gap-4",
-        isLastOfMonth || isLastTransaction ? "border-blue-200" : "border-gray-100"
+        "flex flex-col sm:flex-row sm:items-center justify-between p-4 bg-white rounded-lg shadow-sm border border-blue-200 transition-all hover:shadow-md gap-3 sm:gap-4"
       )}
     >
       <div className="flex-1 min-w-0">
@@ -56,12 +52,7 @@ export const TransactionItem: React.FC<TransactionItemProps> = ({
             {transaction.amount >= 0 ? '+' : ''}
             ${formatAmount(Math.abs(transaction.amount))}
           </span>
-          <span 
-            className={cn(
-              "text-right font-medium tabular-nums",
-              (isLastOfMonth || isLastTransaction) && "text-blue-600 font-bold"
-            )}
-          >
+          <span className="text-right font-bold tabular-nums text-blue-600">
             ${formatAmount(transaction.balance)}
           </span>
         </div>
