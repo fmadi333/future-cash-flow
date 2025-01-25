@@ -1,51 +1,55 @@
-import { Transaction, RecurrenceType } from '@/types/transaction';
-import { addDays, addMonths, addYears, isBefore } from 'date-fns';
-import { v4 as uuidv4 } from 'uuid';
+import { Transaction } from "@/types/transaction";
 
 export const generateRecurringTransactions = (
-  transaction: Transaction,
-  months: number
+  baseTransaction: Transaction,
+  monthsAhead: number
 ): Transaction[] => {
-  const transactions: Transaction[] = [transaction];
-  const endDate = addMonths(new Date(), months);
-  let currentDate = new Date(transaction.date);
+  const transactions: Transaction[] = [];
+  const [year, month, day] = baseTransaction.date.split('-').map(Number);
 
-  while (isBefore(currentDate, endDate)) {
-    let nextDate: Date;
-    const currentDay = currentDate.getDate();
+  for (let i = 0; i < monthsAhead; i++) {
+    let currentDate = new Date(year, month - 1, day);
     
-    switch (transaction.recurrence) {
+    switch (baseTransaction.recurrence) {
       case 'weekly':
-        nextDate = addDays(currentDate, 7);
+        currentDate = new Date(currentDate.setDate(currentDate.getDate() + (i * 7)));
         break;
       case 'biweekly':
-        nextDate = addDays(currentDate, 14);
+        currentDate = new Date(currentDate.setDate(currentDate.getDate() + (i * 14)));
         break;
       case 'monthly':
-        nextDate = addMonths(currentDate, 1);
-        if (nextDate.getDate() !== currentDay) {
-          nextDate.setDate(currentDay);
-        }
+        // Use the original day for each month, adjusting for month length
+        const targetMonth = month - 1 + i;
+        const targetYear = year + Math.floor(targetMonth / 12);
+        const adjustedMonth = targetMonth % 12;
+        
+        // Create date with the target year and month, using day 1 initially
+        currentDate = new Date(targetYear, adjustedMonth, 1);
+        
+        // Get the last day of the target month
+        const lastDayOfMonth = new Date(targetYear, adjustedMonth + 1, 0).getDate();
+        
+        // Use the original day unless it exceeds the month's length
+        const adjustedDay = Math.min(day, lastDayOfMonth);
+        currentDate = new Date(targetYear, adjustedMonth, adjustedDay);
         break;
       case 'yearly':
-        nextDate = addYears(currentDate, 1);
+        currentDate = new Date(year + i, month - 1, day);
         break;
       default:
-        return transactions;
+        return [baseTransaction];
     }
 
-    if (isBefore(nextDate, endDate)) {
-      currentDate = nextDate;
-      transactions.push({
-        ...transaction,
-        id: uuidv4(),
-        date: nextDate.toISOString().split('T')[0],
-        balance: 0,
-      });
-    } else {
-      break;
-    }
+    // Format the date as YYYY-MM-DD, ensuring single-digit months and days are padded
+    const formattedDate = currentDate.toLocaleDateString('en-CA'); // This formats as YYYY-MM-DD
+
+    transactions.push({
+      ...baseTransaction,
+      date: formattedDate,
+      id: crypto.randomUUID(),
+    });
   }
 
+  console.log('Generated recurring transactions:', transactions.map(t => t.date));
   return transactions;
 };

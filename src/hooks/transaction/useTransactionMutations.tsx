@@ -15,7 +15,7 @@ export const useTransactionMutations = (
     if (!user) return;
 
     try {
-      console.log('Adding transaction with date:', newTransaction.date); // Debug log
+      console.log('Adding transaction with date:', newTransaction.date);
 
       const transaction: Transaction = {
         ...newTransaction,
@@ -31,11 +31,16 @@ export const useTransactionMutations = (
         newTransactions = [transaction];
       }
 
-      // Ensure we're using the date exactly as entered without any timezone conversion
+      console.log('Transactions to be inserted:', newTransactions.map(t => ({
+        date: t.date,
+        description: t.description,
+        recurrence: t.recurrence
+      })));
+
       const { error } = await supabase
         .from('transactions')
         .insert(newTransactions.map(t => ({
-          date: t.date, // This is already in YYYY-MM-DD format from the input
+          date: t.date,
           description: t.description,
           amount: t.amount,
           recurrence: t.recurrence,
@@ -43,18 +48,18 @@ export const useTransactionMutations = (
         })));
 
       if (error) {
-        console.error('Error adding transaction:', error); // Debug log
+        console.error('Error adding transaction:', error);
         throw error;
       }
 
       await fetchTransactions();
-
+      
       toast({
         title: "Transaction added",
         description: "Your transaction has been successfully added.",
       });
     } catch (error: any) {
-      console.error('Transaction error:', error); // Debug log
+      console.error('Transaction error:', error);
       toast({
         title: "Error adding transaction",
         description: error.message,
