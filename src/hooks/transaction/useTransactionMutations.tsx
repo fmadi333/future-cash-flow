@@ -15,7 +15,7 @@ export const useTransactionMutations = (
     if (!user) return;
 
     try {
-      console.log('Adding transaction with date:', newTransaction.date);
+      console.log('Adding transaction with exact date:', newTransaction.date);
 
       const transaction: Transaction = {
         ...newTransaction,
@@ -24,14 +24,14 @@ export const useTransactionMutations = (
         user_id: user.id,
       };
 
-      let newTransactions: Transaction[];
+      let transactionsToInsert: Transaction[];
       if (transaction.recurrence !== 'none') {
-        newTransactions = generateRecurringTransactions(transaction, 18);
+        transactionsToInsert = generateRecurringTransactions(transaction, 18);
       } else {
-        newTransactions = [transaction];
+        transactionsToInsert = [transaction];
       }
 
-      console.log('Transactions to be inserted:', newTransactions.map(t => ({
+      console.log('Transactions to be inserted:', transactionsToInsert.map(t => ({
         date: t.date,
         description: t.description,
         recurrence: t.recurrence
@@ -39,8 +39,8 @@ export const useTransactionMutations = (
 
       const { error } = await supabase
         .from('transactions')
-        .insert(newTransactions.map(t => ({
-          date: t.date,
+        .insert(transactionsToInsert.map(t => ({
+          date: t.date, // Use the exact date string
           description: t.description,
           amount: t.amount,
           recurrence: t.recurrence,
