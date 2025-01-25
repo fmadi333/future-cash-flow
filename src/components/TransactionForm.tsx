@@ -38,7 +38,7 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
     e.preventDefault();
     const cleanAmount = amount.replace(/,/g, '');
     
-    // Submit the date exactly as entered, without any timezone conversion
+    // Ensure we're using the date as-is without any timezone conversion
     onSubmit({
       date: date,
       description: description || 'Initial Balance',

@@ -1,84 +1,51 @@
-import { Transaction } from "@/types/transaction";
+import { Transaction, RecurrenceType } from '@/types/transaction';
+import { addDays, addMonths, addYears, isBefore } from 'date-fns';
+import { v4 as uuidv4 } from 'uuid';
 
 export const generateRecurringTransactions = (
-  baseTransaction: Transaction,
-  monthsAhead: number
+  transaction: Transaction,
+  months: number
 ): Transaction[] => {
-  console.log('Generating recurring transactions for base date:', baseTransaction.date);
-  
-  // Create a new array with the exact base transaction first
-  const transactions: Transaction[] = [{
-    ...baseTransaction,
-    id: crypto.randomUUID(),
-    date: baseTransaction.date // Preserve exact input date
-  }];
+  const transactions: Transaction[] = [transaction];
+  const endDate = addMonths(new Date(), months);
+  let currentDate = new Date(transaction.date);
 
-  // If it's not recurring, return just the base transaction
-  if (baseTransaction.recurrence === 'none') {
-    return transactions;
-  }
-
-  const [year, month, day] = baseTransaction.date.split('-').map(Number);
-  console.log('Base transaction date components:', { year, month, day });
-
-  // Generate subsequent transactions starting from the second occurrence
-  for (let i = 1; i < monthsAhead; i++) {
-    let nextDate: string;
-
-    switch (baseTransaction.recurrence) {
-      case 'weekly': {
-        // For weekly, simply add 7 days * i to the original components
-        const targetDate = new Date(Date.UTC(year, month - 1, day + (i * 7)));
-        nextDate = targetDate.toISOString().split('T')[0];
+  while (isBefore(currentDate, endDate)) {
+    let nextDate: Date;
+    const currentDay = currentDate.getDate();
+    
+    switch (transaction.recurrence) {
+      case 'weekly':
+        nextDate = addDays(currentDate, 7);
         break;
-      }
-      case 'biweekly': {
-        // For biweekly, add 14 days * i to the original components
-        const targetDate = new Date(Date.UTC(year, month - 1, day + (i * 14)));
-        nextDate = targetDate.toISOString().split('T')[0];
+      case 'biweekly':
+        nextDate = addDays(currentDate, 14);
         break;
-      }
-      case 'monthly': {
-        // For monthly, increment the month while keeping the same day
-        const targetMonth = month - 1 + i;
-        const targetYear = year + Math.floor(targetMonth / 12);
-        const adjustedMonth = targetMonth % 12;
-        
-        // Ensure month string is padded with leading zero if needed
-        const monthStr = String(adjustedMonth + 1).padStart(2, '0');
-        // Ensure day string is padded with leading zero if needed
-        const dayStr = String(day).padStart(2, '0');
-        
-        // Construct date string manually to avoid any potential timezone issues
-        nextDate = `${targetYear}-${monthStr}-${dayStr}`;
-        
-        console.log('Generated monthly date:', {
-          originalDate: baseTransaction.date,
-          targetYear,
-          adjustedMonth: adjustedMonth + 1,
-          day,
-          nextDate
-        });
+      case 'monthly':
+        nextDate = addMonths(currentDate, 1);
+        if (nextDate.getDate() !== currentDay) {
+          nextDate.setDate(currentDay);
+        }
         break;
-      }
-      case 'yearly': {
-        // For yearly, simply increment the year while keeping month and day
-        const monthStr = String(month).padStart(2, '0');
-        const dayStr = String(day).padStart(2, '0');
-        nextDate = `${year + i}-${monthStr}-${dayStr}`;
+      case 'yearly':
+        nextDate = addYears(currentDate, 1);
         break;
-      }
       default:
-        continue;
+        return transactions;
     }
 
-    transactions.push({
-      ...baseTransaction,
-      id: crypto.randomUUID(),
-      date: nextDate
-    });
+    if (isBefore(nextDate, endDate)) {
+      currentDate = nextDate;
+      transactions.push({
+        ...transaction,
+        id: uuidv4(),
+        date: nextDate.toISOString().split('T')[0],
+        balance: 0,
+      });
+    } else {
+      break;
+    }
   }
 
-  console.log('All generated dates:', transactions.map(t => t.date));
   return transactions;
 };
