@@ -15,6 +15,8 @@ export const useTransactionMutations = (
     if (!user) return;
 
     try {
+      console.log('Adding transaction with date:', newTransaction.date); // Debug log
+
       const transaction: Transaction = {
         ...newTransaction,
         id: uuidv4(),
@@ -29,17 +31,21 @@ export const useTransactionMutations = (
         newTransactions = [transaction];
       }
 
+      // Ensure we're using the date exactly as entered without any timezone conversion
       const { error } = await supabase
         .from('transactions')
         .insert(newTransactions.map(t => ({
-          date: t.date,
+          date: t.date, // This is already in YYYY-MM-DD format from the input
           description: t.description,
           amount: t.amount,
           recurrence: t.recurrence,
           user_id: user.id,
         })));
 
-      if (error) throw error;
+      if (error) {
+        console.error('Error adding transaction:', error); // Debug log
+        throw error;
+      }
 
       await fetchTransactions();
 
@@ -48,6 +54,7 @@ export const useTransactionMutations = (
         description: "Your transaction has been successfully added.",
       });
     } catch (error: any) {
+      console.error('Transaction error:', error); // Debug log
       toast({
         title: "Error adding transaction",
         description: error.message,
@@ -60,8 +67,10 @@ export const useTransactionMutations = (
     if (!user) return;
 
     try {
+      console.log('Setting initial balance with date:', transaction.date); // Debug log
+
       const initialTransaction = {
-        date: transaction.date,
+        date: transaction.date, // This is already in YYYY-MM-DD format
         description: 'Initial Balance',
         amount: transaction.amount,
         recurrence: 'none' as RecurrenceType,
@@ -82,6 +91,7 @@ export const useTransactionMutations = (
         description: "Your initial balance has been set successfully.",
       });
     } catch (error: any) {
+      console.error('Initial balance error:', error); // Debug log
       toast({
         title: "Error setting initial balance",
         description: error.message,
@@ -97,6 +107,8 @@ export const useTransactionMutations = (
     if (!editingTransaction || !user) return;
 
     try {
+      console.log('Updating transaction with date:', updatedTransaction.date); // Debug log
+
       if (editingTransaction.recurrence !== 'none') {
         const { error: deleteError } = await supabase
           .from('transactions')
@@ -128,10 +140,11 @@ export const useTransactionMutations = (
         newTransactions = [transaction];
       }
 
+      // Ensure we're using the date exactly as entered without any timezone conversion
       const { error: insertError } = await supabase
         .from('transactions')
         .insert(newTransactions.map(t => ({
-          date: t.date,
+          date: t.date, // This is already in YYYY-MM-DD format
           description: t.description,
           amount: t.amount,
           recurrence: t.recurrence,
@@ -147,6 +160,7 @@ export const useTransactionMutations = (
         description: "Your transaction has been successfully updated.",
       });
     } catch (error: any) {
+      console.error('Update error:', error); // Debug log
       toast({
         title: "Error updating transaction",
         description: error.message,
@@ -173,6 +187,7 @@ export const useTransactionMutations = (
         description: "Your transaction has been successfully deleted.",
       });
     } catch (error: any) {
+      console.error('Delete error:', error); // Debug log
       toast({
         title: "Error deleting transaction",
         description: error.message,
