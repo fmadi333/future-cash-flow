@@ -8,7 +8,7 @@ interface MonthGroupProps {
   monthKey: string;
   transactions: Transaction[];
   onEdit: (transaction: Transaction) => void;
-  onDelete: (id: string) => void;
+  onDelete: (id: string, deleteRecurring: boolean) => void;
 }
 
 export const MonthGroup: React.FC<MonthGroupProps> = ({

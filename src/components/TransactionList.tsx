@@ -6,7 +6,7 @@ import { MonthGroup } from './transaction/MonthGroup';
 interface TransactionListProps {
   transactions: Transaction[];
   onEdit: (transaction: Transaction) => void;
-  onDelete: (id: string) => void;
+  onDelete: (id: string, deleteRecurring: boolean) => void;
 }
 
 export const TransactionList: React.FC<TransactionListProps> = ({

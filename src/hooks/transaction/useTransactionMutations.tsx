@@ -1,6 +1,6 @@
 import { Transaction, RecurrenceType } from '@/types/transaction';
 import { supabase } from '@/integrations/supabase/client';
-import { useToast } from '@/components/ui/use-toast';
+import { useToast } from '@/hooks/use-toast';
 import { v4 as uuidv4 } from 'uuid';
 import { generateRecurringTransactions } from '@/utils/transactionUtils';
 
@@ -40,7 +40,7 @@ export const useTransactionMutations = (
       const { error } = await supabase
         .from('transactions')
         .insert(transactionsToInsert.map(t => ({
-          date: t.date, // Use the exact date string
+          date: t.date,
           description: t.description,
           amount: t.amount,
           recurrence: t.recurrence,
@@ -72,10 +72,10 @@ export const useTransactionMutations = (
     if (!user) return;
 
     try {
-      console.log('Setting initial balance with date:', transaction.date); // Debug log
+      console.log('Setting initial balance with date:', transaction.date);
 
       const initialTransaction = {
-        date: transaction.date, // This is already in YYYY-MM-DD format
+        date: transaction.date,
         description: 'Initial Balance',
         amount: transaction.amount,
         recurrence: 'none' as RecurrenceType,
@@ -96,7 +96,7 @@ export const useTransactionMutations = (
         description: "Your initial balance has been set successfully.",
       });
     } catch (error: any) {
-      console.error('Initial balance error:', error); // Debug log
+      console.error('Initial balance error:', error);
       toast({
         title: "Error setting initial balance",
         description: error.message,
@@ -112,7 +112,7 @@ export const useTransactionMutations = (
     if (!editingTransaction || !user) return;
 
     try {
-      console.log('Updating transaction with date:', updatedTransaction.date); // Debug log
+      console.log('Updating transaction with date:', updatedTransaction.date);
 
       if (editingTransaction.recurrence !== 'none') {
         const { error: deleteError } = await supabase
@@ -145,11 +145,10 @@ export const useTransactionMutations = (
         newTransactions = [transaction];
       }
 
-      // Ensure we're using the date exactly as entered without any timezone conversion
       const { error: insertError } = await supabase
         .from('transactions')
         .insert(newTransactions.map(t => ({
-          date: t.date, // This is already in YYYY-MM-DD format
+          date: t.date,
           description: t.description,
           amount: t.amount,
           recurrence: t.recurrence,
@@ -165,7 +164,7 @@ export const useTransactionMutations = (
         description: "Your transaction has been successfully updated.",
       });
     } catch (error: any) {
-      console.error('Update error:', error); // Debug log
+      console.error('Update error:', error);
       toast({
         title: "Error updating transaction",
         description: error.message,
@@ -174,14 +173,36 @@ export const useTransactionMutations = (
     }
   };
 
-  const handleDeleteTransaction = async (id: string) => {
+  const handleDeleteTransaction = async (id: string, deleteRecurring: boolean) => {
     if (!user) return;
 
     try {
-      const { error } = await supabase
+      let query = supabase
         .from('transactions')
-        .delete()
-        .eq('id', id);
+        .delete();
+
+      if (deleteRecurring) {
+        // First, get the transaction details
+        const { data: transactionData, error: fetchError } = await supabase
+          .from('transactions')
+          .select('*')
+          .eq('id', id)
+          .single();
+
+        if (fetchError) throw fetchError;
+
+        if (transactionData) {
+          // Delete all future occurrences of this recurring transaction
+          query = query
+            .eq('description', transactionData.description)
+            .gte('date', transactionData.date);
+        }
+      } else {
+        // Delete only the specific transaction
+        query = query.eq('id', id);
+      }
+
+      const { error } = await query;
 
       if (error) throw error;
 
@@ -189,10 +210,12 @@ export const useTransactionMutations = (
       
       toast({
         title: "Transaction deleted",
-        description: "Your transaction has been successfully deleted.",
+        description: deleteRecurring 
+          ? "All future occurrences of this transaction have been deleted."
+          : "The transaction has been deleted.",
       });
     } catch (error: any) {
-      console.error('Delete error:', error); // Debug log
+      console.error('Delete error:', error);
       toast({
         title: "Error deleting transaction",
         description: error.message,

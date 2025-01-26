@@ -4,12 +4,23 @@ import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { Edit2, Trash2 } from 'lucide-react';
 import { Button } from '../ui/button';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 interface TransactionItemProps {
   transaction: Transaction;
   isLastTransaction: boolean;
   onEdit: (transaction: Transaction) => void;
-  onDelete: (id: string) => void;
+  onDelete: (id: string, deleteRecurring: boolean) => void;
 }
 
 export const TransactionItem: React.FC<TransactionItemProps> = ({
@@ -22,6 +33,10 @@ export const TransactionItem: React.FC<TransactionItemProps> = ({
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
     });
+  };
+
+  const handleDelete = (deleteRecurring: boolean) => {
+    onDelete(transaction.id, deleteRecurring);
   };
 
   return (
@@ -65,14 +80,50 @@ export const TransactionItem: React.FC<TransactionItemProps> = ({
           >
             <Edit2 className="h-4 w-4" />
           </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => onDelete(transaction.id)}
-            className="h-8 w-8 text-red-600"
-          >
-            <Trash2 className="h-4 w-4" />
-          </Button>
+          {transaction.recurrence !== 'none' ? (
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 text-red-600"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Delete Recurring Transaction</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Would you like to delete all future occurrences of this recurring transaction?
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    className="bg-red-600 hover:bg-red-700"
+                    onClick={() => handleDelete(true)}
+                  >
+                    Delete All
+                  </AlertDialogAction>
+                  <AlertDialogAction
+                    onClick={() => handleDelete(false)}
+                  >
+                    Delete Only This One
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          ) : (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => handleDelete(false)}
+              className="h-8 w-8 text-red-600"
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          )}
         </div>
       </div>
     </div>
