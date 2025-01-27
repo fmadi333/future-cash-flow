@@ -35,7 +35,15 @@ export const useJars = () => {
 
             if (transactionsError) throw transactionsError;
 
-            const balance = transactions?.reduce((sum, t) => sum + Number(t.amount), 0) || 0;
+            // Calculate balance by summing all transactions
+            // For transfers TO the jar (positive amounts), add to balance
+            // For transfers FROM the jar (negative amounts), subtract from balance
+            const balance = transactions?.reduce((sum, t) => {
+              const amount = Number(t.amount);
+              return sum + amount;
+            }, 0) || 0;
+
+            console.log(`Calculated balance for jar ${jar.name}:`, balance);
             return { ...jar, balance };
           })
         );
