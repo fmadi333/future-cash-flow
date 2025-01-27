@@ -24,14 +24,14 @@ export const TransactionJarField: React.FC<TransactionJarFieldProps> = ({
     <div className="space-y-2">
       <Label htmlFor="jar">Savings Jar (optional)</Label>
       <Select
-        value={jarId || ""}
-        onValueChange={(value) => onChange(value || undefined)}
+        value={jarId || "none"}
+        onValueChange={(value) => onChange(value === "none" ? undefined : value)}
       >
         <SelectTrigger id="jar">
           <SelectValue placeholder="Select a jar" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="">None</SelectItem>
+          <SelectItem value="none">None</SelectItem>
           {jars.map((jar) => (
             <SelectItem key={jar.id} value={jar.id}>
               {jar.name}
