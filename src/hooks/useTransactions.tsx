@@ -24,10 +24,12 @@ export const useTransactions = () => {
   const { handleSignOut } = useAuth();
 
   const handleEditTransaction = (transaction: Transaction | null) => {
+    console.log('Editing transaction:', transaction);
     setEditingTransaction(transaction);
   };
 
   const handleUpdate = (updatedTransaction: Omit<Transaction, 'id' | 'balance'>) => {
+    console.log('Updating transaction:', updatedTransaction);
     handleUpdateTransaction(editingTransaction, updatedTransaction);
     setEditingTransaction(null);
   };

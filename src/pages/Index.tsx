@@ -48,7 +48,7 @@ const Index = () => {
   };
 
   if (!hasInitialBalance) {
-    return <InitialBalanceForm onSubmit={handleInitialBalance} jars={[]} />;
+    return <InitialBalanceForm onSubmit={handleInitialBalance} jars={jars} />;
   }
 
   return (
