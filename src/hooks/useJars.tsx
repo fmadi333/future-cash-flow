@@ -1,0 +1,91 @@
+import { useState, useEffect } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/components/ui/use-toast';
+
+export interface Jar {
+  id: string;
+  name: string;
+  balance?: number;
+}
+
+export const useJars = () => {
+  const [jars, setJars] = useState<Jar[]>([]);
+  const { toast } = useToast();
+
+  const fetchJars = async () => {
+    try {
+      console.log('Fetching jars...');
+      const { data: jarsData, error: jarsError } = await supabase
+        .from('jars')
+        .select('*')
+        .order('created_at', { ascending: true });
+
+      if (jarsError) throw jarsError;
+
+      if (jarsData) {
+        console.log('Fetched jars:', jarsData);
+        
+        // Fetch transactions for each jar to calculate balances
+        const jarsWithBalances = await Promise.all(
+          jarsData.map(async (jar) => {
+            const { data: transactions, error: transactionsError } = await supabase
+              .from('transactions')
+              .select('amount')
+              .eq('jar_id', jar.id);
+
+            if (transactionsError) throw transactionsError;
+
+            const balance = transactions?.reduce((sum, t) => sum + Number(t.amount), 0) || 0;
+            return { ...jar, balance };
+          })
+        );
+
+        setJars(jarsWithBalances);
+      }
+    } catch (error: any) {
+      console.error('Error fetching jars:', error);
+      toast({
+        title: "Error fetching jars",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  };
+
+  const createJar = async (name: string) => {
+    try {
+      const { data, error } = await supabase
+        .from('jars')
+        .insert({ name })
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      if (data) {
+        toast({
+          title: "Jar created",
+          description: `${name} jar has been created successfully.`,
+        });
+        await fetchJars();
+      }
+    } catch (error: any) {
+      console.error('Error creating jar:', error);
+      toast({
+        title: "Error creating jar",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  };
+
+  useEffect(() => {
+    fetchJars();
+  }, []);
+
+  return {
+    jars,
+    createJar,
+    fetchJars,
+  };
+};

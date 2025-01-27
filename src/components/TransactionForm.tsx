@@ -4,25 +4,29 @@ import { Button } from "@/components/ui/button";
 import { RecurrenceType, Transaction } from '@/types/transaction';
 import { PlusCircle } from 'lucide-react';
 import { TransactionFormContent } from './transaction/form/TransactionFormContent';
+import { Jar } from '@/hooks/useJars';
 
 interface TransactionFormProps {
   onSubmit: (transaction: Omit<Transaction, 'id' | 'balance'>) => void;
   isInitialBalance?: boolean;
   initialData?: Transaction | null;
   onCancel?: () => void;
+  jars: Jar[];
 }
 
 export const TransactionForm: React.FC<TransactionFormProps> = ({ 
   onSubmit, 
   isInitialBalance,
   initialData,
-  onCancel 
+  onCancel,
+  jars
 }) => {
   const [open, setOpen] = useState(false);
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
   const [recurrence, setRecurrence] = useState<RecurrenceType>('none');
+  const [jarId, setJarId] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     if (initialData) {
@@ -30,6 +34,7 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
       setDescription(initialData.description);
       setAmount(initialData.amount.toString());
       setRecurrence(initialData.recurrence);
+      setJarId(initialData.jar_id || undefined);
       setOpen(true);
     }
   }, [initialData]);
@@ -38,12 +43,12 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
     e.preventDefault();
     const cleanAmount = amount.replace(/,/g, '');
     
-    // Submit the date exactly as entered, without any timezone conversion
     onSubmit({
       date: date,
       description: description || 'Initial Balance',
       amount: parseFloat(cleanAmount),
       recurrence,
+      jar_id: jarId,
     });
     
     if (!isInitialBalance) {
@@ -51,6 +56,7 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
       setDescription('');
       setAmount('');
       setRecurrence('none');
+      setJarId(undefined);
     }
     setOpen(false);
   };
@@ -60,6 +66,7 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
     setDescription('');
     setAmount('');
     setRecurrence('none');
+    setJarId(undefined);
     setOpen(false);
     if (onCancel) {
       onCancel();
@@ -72,11 +79,14 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
       description={description}
       amount={amount}
       recurrence={recurrence}
+      jarId={jarId}
+      jars={jars}
       isInitialBalance={isInitialBalance}
       onDateChange={setDate}
       onDescriptionChange={setDescription}
       onAmountChange={setAmount}
       onRecurrenceChange={setRecurrence}
+      onJarChange={setJarId}
       onSubmit={handleSubmit}
       onCancel={onCancel ? handleCancel : undefined}
     />

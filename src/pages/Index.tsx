@@ -5,6 +5,8 @@ import { InitialBalanceForm } from '@/components/InitialBalanceForm';
 import { Header } from '@/components/Header';
 import { FinancialMetrics } from '@/components/transaction/FinancialMetrics';
 import { useTransactions } from '@/hooks/useTransactions';
+import { JarsList } from '@/components/jars/JarsList';
+import { useJars } from '@/hooks/useJars';
 
 const Index = () => {
   const {
@@ -19,6 +21,8 @@ const Index = () => {
     handleSignOut,
   } = useTransactions();
 
+  const { jars, createJar } = useJars();
+
   if (!hasInitialBalance) {
     return <InitialBalanceForm onSubmit={handleInitialBalance} />;
   }
@@ -32,12 +36,17 @@ const Index = () => {
           <div className="mt-6 sm:mt-8">
             <FinancialMetrics transactions={transactions} />
           </div>
+
+          <div className="mt-6">
+            <JarsList jars={jars} onCreateJar={createJar} />
+          </div>
           
           <div className="mb-6 sm:mb-8">
             <TransactionForm 
               onSubmit={editingTransaction ? handleUpdateTransaction : handleAddTransaction}
               initialData={editingTransaction}
               onCancel={editingTransaction ? () => handleEditTransaction(null) : undefined}
+              jars={jars}
             />
           </div>
         </div>

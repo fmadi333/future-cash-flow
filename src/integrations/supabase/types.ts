@@ -9,6 +9,27 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      jars: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       transactions: {
         Row: {
           amount: number
@@ -16,6 +37,7 @@ export type Database = {
           date: string
           description: string
           id: string
+          jar_id: string | null
           recurrence: string
           user_id: string
         }
@@ -25,6 +47,7 @@ export type Database = {
           date: string
           description: string
           id?: string
+          jar_id?: string | null
           recurrence?: string
           user_id: string
         }
@@ -34,10 +57,19 @@ export type Database = {
           date?: string
           description?: string
           id?: string
+          jar_id?: string | null
           recurrence?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "transactions_jar_id_fkey"
+            columns: ["jar_id"]
+            isOneToOne: false
+            referencedRelation: "jars"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {

@@ -9,4 +9,5 @@ export interface Transaction {
   recurrence: RecurrenceType;
   balance: number;
   created_at?: string;
+  jar_id?: string;
 }
