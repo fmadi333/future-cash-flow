@@ -7,6 +7,7 @@ import { FinancialMetrics } from '@/components/transaction/FinancialMetrics';
 import { useTransactions } from '@/hooks/useTransactions';
 import { JarsList } from '@/components/jars/JarsList';
 import { useJars } from '@/hooks/useJars';
+import { TransferToJarForm } from '@/components/jar/TransferToJarForm';
 
 const Index = () => {
   const {
@@ -23,8 +24,31 @@ const Index = () => {
 
   const { jars, createJar } = useJars();
 
+  const handleTransferToJar = (amount: number, jarId: string) => {
+    const selectedJar = jars.find(jar => jar.id === jarId);
+    if (!selectedJar) return;
+
+    // Create a negative transaction for the main account
+    handleAddTransaction({
+      date: new Date().toISOString().split('T')[0],
+      description: `Transfer to ${selectedJar.name} jar`,
+      amount: -amount,
+      recurrence: 'none',
+      jar_id: undefined,
+    });
+
+    // Create a positive transaction for the jar
+    handleAddTransaction({
+      date: new Date().toISOString().split('T')[0],
+      description: `Transfer from main account`,
+      amount: amount,
+      recurrence: 'none',
+      jar_id: jarId,
+    });
+  };
+
   if (!hasInitialBalance) {
-    return <InitialBalanceForm onSubmit={handleInitialBalance} />;
+    return <InitialBalanceForm onSubmit={handleInitialBalance} jars={[]} />;
   }
 
   return (
@@ -42,6 +66,10 @@ const Index = () => {
           </div>
           
           <div className="mb-6 sm:mb-8">
+            <TransferToJarForm 
+              onSubmit={handleTransferToJar}
+              jars={jars}
+            />
             <TransactionForm 
               onSubmit={editingTransaction ? handleUpdateTransaction : handleAddTransaction}
               initialData={editingTransaction}
