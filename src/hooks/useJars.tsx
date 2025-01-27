@@ -54,9 +54,19 @@ export const useJars = () => {
 
   const createJar = async (name: string) => {
     try {
+      // Get the current user
+      const { data: { user } } = await supabase.auth.getUser();
+      
+      if (!user) {
+        throw new Error('User not authenticated');
+      }
+
       const { data, error } = await supabase
         .from('jars')
-        .insert({ name })
+        .insert({ 
+          name,
+          user_id: user.id 
+        })
         .select()
         .single();
 
