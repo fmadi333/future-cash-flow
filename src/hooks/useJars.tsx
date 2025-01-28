@@ -28,25 +28,26 @@ export const useJars = () => {
         // Fetch transactions for each jar to calculate balances
         const jarsWithBalances = await Promise.all(
           jarsData.map(async (jar) => {
-            const { data: transactions, error: transactionsError } = await supabase
+            // Get all transactions where this jar is the target (jar_id matches)
+            const { data: jarTransactions, error: jarTransactionsError } = await supabase
               .from('transactions')
               .select('amount, description')
               .eq('jar_id', jar.id);
 
-            if (transactionsError) {
-              console.error('Error fetching transactions for jar:', jar.name, transactionsError);
-              throw transactionsError;
+            if (jarTransactionsError) {
+              console.error('Error fetching jar transactions:', jarTransactionsError);
+              throw jarTransactionsError;
             }
 
-            // Calculate balance by summing all transactions
-            const balance = transactions?.reduce((sum, t) => {
-              const amount = Number(t.amount);
-              // For transfers to jars, we need to use the absolute value since the transaction
-              // is stored as negative in the main account
-              if (t.description?.toLowerCase().includes('transfer to')) {
-                return sum + Math.abs(amount);
+            // Calculate jar balance from transactions
+            const balance = jarTransactions?.reduce((sum, transaction) => {
+              // For transfers to jars, use the absolute value since it's stored as negative
+              // in the main account but should be positive in the jar
+              if (transaction.description?.toLowerCase().includes('transfer to')) {
+                return sum + Math.abs(Number(transaction.amount));
               }
-              return sum + amount;
+              // For regular transactions, use the amount as is
+              return sum + Number(transaction.amount);
             }, 0) || 0;
 
             console.log(`Calculated balance for jar ${jar.name}:`, balance);
@@ -114,8 +115,8 @@ export const useJars = () => {
           schema: 'public',
           table: 'transactions'
         },
-        () => {
-          console.log('Transaction changed, refreshing jar balances');
+        (payload) => {
+          console.log('Transaction changed, refreshing jar balances:', payload);
           fetchJars();
         }
       )
