@@ -28,22 +28,13 @@ const Index = () => {
     const selectedJar = jars.find(jar => jar.id === jarId);
     if (!selectedJar) return;
 
-    // Create a negative transaction for the main account
+    // Only create a negative transaction for the main account
     handleAddTransaction({
       date: new Date().toISOString().split('T')[0],
       description: `Transfer to ${selectedJar.name} jar`,
       amount: -amount,
       recurrence: 'none',
-      jar_id: undefined,
-    });
-
-    // Create a positive transaction for the jar
-    handleAddTransaction({
-      date: new Date().toISOString().split('T')[0],
-      description: `Transfer from main account`,
-      amount: amount,
-      recurrence: 'none',
-      jar_id: jarId,
+      jar_id: jarId, // This will update the jar's balance directly
     });
   };
 
