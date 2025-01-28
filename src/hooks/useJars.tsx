@@ -33,11 +33,12 @@ export const useJars = () => {
               .select('amount')
               .eq('jar_id', jar.id);
 
-            if (transactionsError) throw transactionsError;
+            if (transactionsError) {
+              console.error('Error fetching transactions for jar:', jar.name, transactionsError);
+              throw transactionsError;
+            }
 
             // Calculate balance by summing all transactions
-            // For transfers TO the jar (positive amounts), add to balance
-            // For transfers FROM the jar (negative amounts), subtract from balance
             const balance = transactions?.reduce((sum, t) => {
               const amount = Number(t.amount);
               return sum + amount;
@@ -97,6 +98,30 @@ export const useJars = () => {
     }
   };
 
+  // Set up real-time subscription for transactions
+  useEffect(() => {
+    const channel = supabase
+      .channel('jar-transactions')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'transactions'
+        },
+        () => {
+          console.log('Transaction changed, refreshing jar balances');
+          fetchJars();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, []);
+
+  // Initial fetch
   useEffect(() => {
     fetchJars();
   }, []);
