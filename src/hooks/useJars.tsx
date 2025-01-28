@@ -30,7 +30,7 @@ export const useJars = () => {
           jarsData.map(async (jar) => {
             const { data: transactions, error: transactionsError } = await supabase
               .from('transactions')
-              .select('amount')
+              .select('amount, description')
               .eq('jar_id', jar.id);
 
             if (transactionsError) {
@@ -41,6 +41,11 @@ export const useJars = () => {
             // Calculate balance by summing all transactions
             const balance = transactions?.reduce((sum, t) => {
               const amount = Number(t.amount);
+              // For transfers to jars, we need to use the absolute value since the transaction
+              // is stored as negative in the main account
+              if (t.description?.toLowerCase().includes('transfer to')) {
+                return sum + Math.abs(amount);
+              }
               return sum + amount;
             }, 0) || 0;
 
