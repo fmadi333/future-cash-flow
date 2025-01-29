@@ -5,7 +5,6 @@ import { TransactionDateField } from './TransactionDateField';
 import { TransactionDescriptionField } from './TransactionDescriptionField';
 import { TransactionAmountField } from './TransactionAmountField';
 import { TransactionRecurrenceField } from './TransactionRecurrenceField';
-import { TransactionJarField } from './TransactionJarField';
 import { Jar } from '@/hooks/useJars';
 
 interface TransactionFormContentProps {
@@ -30,14 +29,11 @@ export const TransactionFormContent: React.FC<TransactionFormContentProps> = ({
   description,
   amount,
   recurrence,
-  jarId,
-  jars,
   isInitialBalance,
   onDateChange,
   onDescriptionChange,
   onAmountChange,
   onRecurrenceChange,
-  onJarChange,
   onSubmit,
   onCancel,
 }) => {
@@ -50,11 +46,6 @@ export const TransactionFormContent: React.FC<TransactionFormContentProps> = ({
           <TransactionDescriptionField 
             description={description} 
             onChange={onDescriptionChange} 
-          />
-          <TransactionJarField
-            jarId={jarId}
-            jars={jars}
-            onChange={onJarChange}
           />
         </>
       )}
