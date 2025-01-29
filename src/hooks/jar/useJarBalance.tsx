@@ -14,16 +14,17 @@ export const useJarBalance = () => {
 
     // Calculate jar balance from transactions
     const balance = jarTransactions?.reduce((sum, transaction) => {
+      const amount = Number(transaction.amount);
       // For transfers to jars, use the absolute value since it's stored as negative
       // in the main account but should be positive in the jar
       if (transaction.description?.toLowerCase().includes('transfer to')) {
-        return sum + Math.abs(Number(transaction.amount));
+        return sum + Math.abs(amount);
       }
       // For regular transactions, use the amount as is
-      return sum + Number(transaction.amount);
+      return sum + amount;
     }, 0) || 0;
 
-    console.log(`Calculated balance for jar ${jarName}:`, balance);
+    console.log(`Calculated balance for jar ${jarName}:`, balance, 'from transactions:', jarTransactions);
     return balance;
   };
 
