@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2, PlusCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -9,6 +9,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Jar } from '@/hooks/useJars';
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from '@/integrations/supabase/client';
@@ -16,11 +17,14 @@ import { supabase } from '@/integrations/supabase/client';
 interface JarsListProps {
   jars: Jar[];
   onCreateJar: (name: string) => Promise<void>;
+  onTransferToJar: (amount: number, jarId: string, jarName: string) => void;
 }
 
-export const JarsList: React.FC<JarsListProps> = ({ jars, onCreateJar }) => {
+export const JarsList: React.FC<JarsListProps> = ({ jars, onCreateJar, onTransferToJar }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [newJarName, setNewJarName] = useState('');
+  const [transferAmount, setTransferAmount] = useState('');
+  const [selectedJarId, setSelectedJarId] = useState<string | null>(null);
   const { toast } = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -29,6 +33,18 @@ export const JarsList: React.FC<JarsListProps> = ({ jars, onCreateJar }) => {
       await onCreateJar(newJarName.trim());
       setNewJarName('');
       setIsOpen(false);
+    }
+  };
+
+  const handleTransferSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (selectedJarId && transferAmount) {
+      const jar = jars.find(j => j.id === selectedJarId);
+      if (jar) {
+        onTransferToJar(parseFloat(transferAmount), selectedJarId, jar.name);
+        setTransferAmount('');
+        setSelectedJarId(null);
+      }
     }
   };
 
@@ -118,7 +134,43 @@ export const JarsList: React.FC<JarsListProps> = ({ jars, onCreateJar }) => {
                 </Button>
               )}
             </div>
-            <p className="text-blue-600 font-bold">{formatAmount(jar.balance)}</p>
+            <p className="text-blue-600 font-bold mb-3">{formatAmount(jar.balance)}</p>
+            
+            <Dialog open={selectedJarId === jar.id} onOpenChange={(open) => !open && setSelectedJarId(null)}>
+              <DialogTrigger asChild>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="w-full"
+                  onClick={() => setSelectedJarId(jar.id)}
+                >
+                  <PlusCircle className="h-4 w-4 mr-2" />
+                  Add Money
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Add Money to {jar.name}</DialogTitle>
+                </DialogHeader>
+                <form onSubmit={handleTransferSubmit} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="amount">Amount</Label>
+                    <Input
+                      id="amount"
+                      type="number"
+                      step="0.01"
+                      value={transferAmount}
+                      onChange={(e) => setTransferAmount(e.target.value)}
+                      placeholder="Enter amount"
+                      required
+                    />
+                  </div>
+                  <Button type="submit" className="w-full">
+                    Transfer
+                  </Button>
+                </form>
+              </DialogContent>
+            </Dialog>
           </div>
         ))}
       </div>
