@@ -44,7 +44,7 @@ export const TransferToJarForm: React.FC<TransferToJarFormProps> = ({ onSubmit, 
       <DialogTrigger asChild>
         <Button variant="outline" className="w-full gap-2 mb-2">
           <PiggyBank className="h-4 w-4" />
-          Transfer to Savings Jar
+          Savings Jar Transfers
         </Button>
       </DialogTrigger>
       <DialogContent>

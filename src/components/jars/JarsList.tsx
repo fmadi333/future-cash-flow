@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -10,6 +10,8 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Jar } from '@/hooks/useJars';
+import { useToast } from "@/components/ui/use-toast";
+import { supabase } from '@/integrations/supabase/client';
 
 interface JarsListProps {
   jars: Jar[];
@@ -19,6 +21,7 @@ interface JarsListProps {
 export const JarsList: React.FC<JarsListProps> = ({ jars, onCreateJar }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [newJarName, setNewJarName] = useState('');
+  const { toast } = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,6 +29,38 @@ export const JarsList: React.FC<JarsListProps> = ({ jars, onCreateJar }) => {
       await onCreateJar(newJarName.trim());
       setNewJarName('');
       setIsOpen(false);
+    }
+  };
+
+  const handleDeleteJar = async (jarId: string, balance: number = 0) => {
+    if (balance !== 0) {
+      toast({
+        title: "Cannot delete jar",
+        description: "The jar must have a zero balance to be deleted.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      const { error } = await supabase
+        .from('jars')
+        .delete()
+        .eq('id', jarId);
+
+      if (error) throw error;
+
+      toast({
+        title: "Jar deleted",
+        description: "The jar has been successfully deleted.",
+      });
+    } catch (error: any) {
+      console.error('Error deleting jar:', error);
+      toast({
+        title: "Error deleting jar",
+        description: error.message,
+        variant: "destructive",
+      });
     }
   };
 
@@ -70,7 +105,19 @@ export const JarsList: React.FC<JarsListProps> = ({ jars, onCreateJar }) => {
             key={jar.id}
             className="p-4 rounded-lg border border-blue-200 bg-white shadow-sm hover:shadow-md transition-shadow"
           >
-            <h3 className="font-medium text-gray-900 mb-2">{jar.name}</h3>
+            <div className="flex justify-between items-start mb-2">
+              <h3 className="font-medium text-gray-900">{jar.name}</h3>
+              {jar.balance === 0 && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => handleDeleteJar(jar.id, jar.balance)}
+                  className="h-6 w-6 -mt-1 -mr-1"
+                >
+                  <Trash2 className="h-4 w-4 text-gray-500 hover:text-red-500" />
+                </Button>
+              )}
+            </div>
             <p className="text-blue-600 font-bold">{formatAmount(jar.balance)}</p>
           </div>
         ))}
