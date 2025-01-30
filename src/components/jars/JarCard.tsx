@@ -45,7 +45,13 @@ export const JarCard: React.FC<JarCardProps> = ({
       <TransferDialog
         jarName={jar.name}
         isOpen={selectedJarId === jar.id}
-        onOpenChange={(open) => !open && onOpenTransfer(jar.id)}
+        onOpenChange={(open) => {
+          if (open) {
+            onOpenTransfer(jar.id);
+          } else {
+            onOpenTransfer('');
+          }
+        }}
         transferAmount={transferAmount}
         onTransferAmountChange={onTransferAmountChange}
         onSubmit={onTransferSubmit}

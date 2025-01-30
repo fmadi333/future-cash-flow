@@ -35,6 +35,7 @@ export const TransferDialog: React.FC<TransferDialogProps> = ({
           variant="outline" 
           size="sm" 
           className="w-full"
+          onClick={() => onOpenChange(true)}
         >
           <PlusCircle className="h-4 w-4 mr-2" />
           Add Money
