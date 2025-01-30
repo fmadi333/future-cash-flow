@@ -11,18 +11,21 @@ export type Database = {
     Tables: {
       jars: {
         Row: {
+          balance: number
           created_at: string
           id: string
           name: string
           user_id: string
         }
         Insert: {
+          balance?: number
           created_at?: string
           id?: string
           name: string
           user_id: string
         }
         Update: {
+          balance?: number
           created_at?: string
           id?: string
           name?: string

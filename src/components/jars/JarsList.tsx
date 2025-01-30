@@ -36,14 +36,38 @@ export const JarsList: React.FC<JarsListProps> = ({ jars, onCreateJar, onTransfe
     }
   };
 
-  const handleTransferSubmit = (e: React.FormEvent) => {
+  const handleTransferSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (selectedJarId && transferAmount) {
+      const amount = parseFloat(transferAmount);
       const jar = jars.find(j => j.id === selectedJarId);
       if (jar) {
-        onTransferToJar(parseFloat(transferAmount), selectedJarId, jar.name);
-        setTransferAmount('');
-        setSelectedJarId(null);
+        try {
+          // Update jar balance in the database
+          const { error: updateError } = await supabase
+            .from('jars')
+            .update({ balance: (jar.balance || 0) + amount })
+            .eq('id', selectedJarId);
+
+          if (updateError) throw updateError;
+
+          // Call the transfer function to create the transaction
+          onTransferToJar(amount, selectedJarId, jar.name);
+          setTransferAmount('');
+          setSelectedJarId(null);
+
+          toast({
+            title: "Transfer successful",
+            description: `Successfully transferred ${formatAmount(amount)} to ${jar.name}`,
+          });
+        } catch (error: any) {
+          console.error('Error updating jar balance:', error);
+          toast({
+            title: "Transfer failed",
+            description: error.message,
+            variant: "destructive",
+          });
+        }
       }
     }
   };
