@@ -4,6 +4,7 @@ import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { Edit2, Trash2 } from 'lucide-react';
 import { Button } from '../ui/button';
+import { getJarColor } from '@/utils/jarColors';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,12 +22,14 @@ interface TransactionItemProps {
   isLastTransaction: boolean;
   onEdit: (transaction: Transaction) => void;
   onDelete: (id: string, deleteRecurring: boolean) => void;
+  jarIndex?: number;
 }
 
 export const TransactionItem: React.FC<TransactionItemProps> = ({
   transaction,
   onEdit,
   onDelete,
+  jarIndex,
 }) => {
   const formatAmount = (amount: number) => {
     return amount.toLocaleString('en-US', {
@@ -39,11 +42,16 @@ export const TransactionItem: React.FC<TransactionItemProps> = ({
     onDelete(transaction.id, deleteRecurring);
   };
 
+  const style = transaction.jar_id && jarIndex !== undefined
+    ? { backgroundColor: getJarColor(jarIndex) }
+    : {};
+
   return (
     <div
       className={cn(
         "flex flex-col sm:flex-row sm:items-center justify-between p-4 bg-white rounded-lg shadow-sm border border-blue-200 transition-all hover:shadow-md gap-3 sm:gap-4"
       )}
+      style={style}
     >
       <div className="flex-1 min-w-0">
         <div className="flex flex-wrap items-center gap-2 sm:gap-4">

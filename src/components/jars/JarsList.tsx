@@ -96,10 +96,11 @@ export const JarsList: React.FC<JarsListProps> = ({ jars, onCreateJar, onTransfe
         <CreateJarDialog onCreateJar={onCreateJar} />
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-        {jars.map((jar) => (
+        {jars.map((jar, index) => (
           <JarCard
             key={jar.id}
             jar={jar}
+            jarIndex={index}
             selectedJarId={selectedJarId}
             transferAmount={transferAmount}
             onOpenTransfer={(jarId) => setSelectedJarId(jarId)}

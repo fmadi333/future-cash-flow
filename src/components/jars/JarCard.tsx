@@ -3,11 +3,13 @@ import { Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { TransferDialog } from './TransferDialog';
 import { Jar } from '@/hooks/useJars';
+import { getJarColor } from '@/utils/jarColors';
 
 interface JarCardProps {
   jar: Jar;
   selectedJarId: string | null;
   transferAmount: string;
+  jarIndex: number;
   onOpenTransfer: (jarId: string) => void;
   onTransferAmountChange: (amount: string) => void;
   onTransferSubmit: (e: React.FormEvent) => void;
@@ -19,14 +21,20 @@ export const JarCard: React.FC<JarCardProps> = ({
   jar,
   selectedJarId,
   transferAmount,
+  jarIndex,
   onOpenTransfer,
   onTransferAmountChange,
   onTransferSubmit,
   onDeleteJar,
   formatAmount,
 }) => {
+  const backgroundColor = getJarColor(jarIndex);
+
   return (
-    <div className="p-4 rounded-lg border border-blue-200 bg-white shadow-sm hover:shadow-md transition-shadow">
+    <div 
+      className="p-4 rounded-lg border border-blue-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+      style={{ backgroundColor }}
+    >
       <div className="flex justify-between items-start mb-2">
         <h3 className="font-medium text-gray-900">{jar.name}</h3>
         {jar.balance === 0 && (
