@@ -1,0 +1,55 @@
+import React from 'react';
+import { Trash2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { TransferDialog } from './TransferDialog';
+import { Jar } from '@/hooks/useJars';
+
+interface JarCardProps {
+  jar: Jar;
+  selectedJarId: string | null;
+  transferAmount: string;
+  onOpenTransfer: (jarId: string) => void;
+  onTransferAmountChange: (amount: string) => void;
+  onTransferSubmit: (e: React.FormEvent) => void;
+  onDeleteJar: (jarId: string, balance: number) => void;
+  formatAmount: (amount?: number) => string;
+}
+
+export const JarCard: React.FC<JarCardProps> = ({
+  jar,
+  selectedJarId,
+  transferAmount,
+  onOpenTransfer,
+  onTransferAmountChange,
+  onTransferSubmit,
+  onDeleteJar,
+  formatAmount,
+}) => {
+  return (
+    <div className="p-4 rounded-lg border border-blue-200 bg-white shadow-sm hover:shadow-md transition-shadow">
+      <div className="flex justify-between items-start mb-2">
+        <h3 className="font-medium text-gray-900">{jar.name}</h3>
+        {jar.balance === 0 && (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => onDeleteJar(jar.id, jar.balance)}
+            className="h-6 w-6 -mt-1 -mr-1"
+          >
+            <Trash2 className="h-4 w-4 text-gray-500 hover:text-red-500" />
+          </Button>
+        )}
+      </div>
+      <p className="text-blue-600 font-bold mb-3">{formatAmount(jar.balance)}</p>
+      
+      <TransferDialog
+        jarName={jar.name}
+        isOpen={selectedJarId === jar.id}
+        onOpenChange={(open) => !open && onOpenTransfer(jar.id)}
+        transferAmount={transferAmount}
+        onTransferAmountChange={onTransferAmountChange}
+        onSubmit={onTransferSubmit}
+      />
+    </div>
+  );
+};
