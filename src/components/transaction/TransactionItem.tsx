@@ -2,7 +2,7 @@ import React from 'react';
 import { Transaction } from '@/types/transaction';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
-import { Edit2, Trash2 } from 'lucide-react';
+import { Edit2, Trash2, Lock } from 'lucide-react';
 import { Button } from '../ui/button';
 import { getJarColor } from '@/utils/jarColors';
 import {
@@ -16,6 +16,12 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 interface TransactionItemProps {
   transaction: Transaction;
@@ -46,6 +52,10 @@ export const TransactionItem: React.FC<TransactionItemProps> = ({
     ? { backgroundColor: getJarColor(jarIndex) }
     : {};
 
+  // Check if this is a jar transfer transaction
+  const isJarTransfer = transaction.description.includes('Transfer to') && 
+                       transaction.description.includes('jar');
+
   return (
     <div
       className={cn(
@@ -61,6 +71,11 @@ export const TransactionItem: React.FC<TransactionItemProps> = ({
           <span className="text-xs sm:text-sm px-2 py-1 bg-gray-100 rounded-full">
             {transaction.recurrence !== 'none' ? transaction.recurrence : 'one-time'}
           </span>
+          {isJarTransfer && (
+            <span className="text-xs sm:text-sm px-2 py-1 bg-blue-100 text-blue-700 rounded-full">
+              Jar Transfer
+            </span>
+          )}
         </div>
         <p className="mt-1 text-sm font-medium truncate">{transaction.description}</p>
       </div>
@@ -80,57 +95,74 @@ export const TransactionItem: React.FC<TransactionItemProps> = ({
           </span>
         </div>
         <div className="flex gap-2">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => onEdit(transaction)}
-            className="h-8 w-8"
-          >
-            <Edit2 className="h-4 w-4" />
-          </Button>
-          {transaction.recurrence !== 'none' ? (
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
+          {isJarTransfer ? (
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <div className="h-8 w-8 flex items-center justify-center text-gray-400">
+                    <Lock className="h-4 w-4" />
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>This transaction was created by a jar transfer and cannot be modified</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          ) : (
+            <>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => onEdit(transaction)}
+                className="h-8 w-8"
+              >
+                <Edit2 className="h-4 w-4" />
+              </Button>
+              {transaction.recurrence !== 'none' ? (
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-red-600"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Delete Recurring Transaction</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        Would you like to delete all future occurrences of this recurring transaction?
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction
+                        className="bg-red-600 hover:bg-red-700"
+                        onClick={() => handleDelete(true)}
+                      >
+                        Delete All
+                      </AlertDialogAction>
+                      <AlertDialogAction
+                        onClick={() => handleDelete(false)}
+                      >
+                        Delete Only This One
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              ) : (
                 <Button
                   variant="ghost"
                   size="icon"
+                  onClick={() => handleDelete(false)}
                   className="h-8 w-8 text-red-600"
                 >
                   <Trash2 className="h-4 w-4" />
                 </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Delete Recurring Transaction</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Would you like to delete all future occurrences of this recurring transaction?
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction
-                    className="bg-red-600 hover:bg-red-700"
-                    onClick={() => handleDelete(true)}
-                  >
-                    Delete All
-                  </AlertDialogAction>
-                  <AlertDialogAction
-                    onClick={() => handleDelete(false)}
-                  >
-                    Delete Only This One
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          ) : (
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => handleDelete(false)}
-              className="h-8 w-8 text-red-600"
-            >
-              <Trash2 className="h-4 w-4" />
-            </Button>
+              )}
+            </>
           )}
         </div>
       </div>
