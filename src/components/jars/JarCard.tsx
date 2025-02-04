@@ -34,6 +34,7 @@ export const JarCard: React.FC<JarCardProps> = ({
     <div 
       className="p-4 rounded-lg border border-blue-200 bg-white shadow-sm hover:shadow-md transition-shadow"
       style={{ backgroundColor }}
+      data-jar-name={jar.name}
     >
       <div className="flex justify-between items-start mb-2">
         <h3 className="font-medium text-gray-900">{jar.name}</h3>

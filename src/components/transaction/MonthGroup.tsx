@@ -20,6 +20,19 @@ export const MonthGroup: React.FC<MonthGroupProps> = ({
   const monthDate = new Date(transactions[0].date);
   const lastTransaction = transactions[transactions.length - 1];
 
+  // Function to extract jar index from description
+  const getJarIndex = (description: string) => {
+    if (!description.includes('Transfer to') || !description.includes('jar')) {
+      return undefined;
+    }
+    const jarName = description.split('Transfer to ')[1].split(' jar')[0];
+    // Find the jar index based on the jar name in the transaction description
+    const allJars = document.querySelectorAll('[data-jar-name]');
+    return Array.from(allJars).findIndex(jar => 
+      (jar as HTMLElement).dataset.jarName === jarName
+    );
+  };
+
   return (
     <div className="space-y-4">
       <h2 className="text-xl font-semibold text-gray-800 sticky top-0 bg-white py-2 z-0">
@@ -33,6 +46,7 @@ export const MonthGroup: React.FC<MonthGroupProps> = ({
           isLastTransaction={transaction.id === lastTransaction.id}
           onEdit={onEdit}
           onDelete={onDelete}
+          jarIndex={getJarIndex(transaction.description)}
         />
       ))}
       
