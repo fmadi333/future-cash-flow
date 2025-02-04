@@ -30,10 +30,7 @@ export const JarsList: React.FC<JarsListProps> = ({ jars, onCreateJar, onTransfe
 
           if (updateError) throw updateError;
 
-          // Update the description to include the jar index for color matching
-          const jarIndex = jars.findIndex(j => j.id === selectedJarId);
-          onTransferToJar(amount, selectedJarId, `Jar ${jarIndex + 1}`);
-          
+          onTransferToJar(amount, selectedJarId, jar.name);
           setTransferAmount('');
           setSelectedJarId(null);
 

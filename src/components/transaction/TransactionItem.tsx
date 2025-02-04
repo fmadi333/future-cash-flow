@@ -48,13 +48,13 @@ export const TransactionItem: React.FC<TransactionItemProps> = ({
     onDelete(transaction.id, deleteRecurring);
   };
 
+  const style = transaction.jar_id && jarIndex !== undefined
+    ? { backgroundColor: getJarColor(jarIndex) }
+    : {};
+
   // Check if this is a jar transfer transaction
   const isJarTransfer = transaction.description.includes('Transfer to') && 
                        transaction.description.includes('jar');
-
-  const style = isJarTransfer && jarIndex !== undefined
-    ? { backgroundColor: getJarColor(jarIndex) }
-    : {};
 
   return (
     <div
