@@ -26,11 +26,7 @@ export const MonthGroup: React.FC<MonthGroupProps> = ({
       return undefined;
     }
     const jarName = description.split('Transfer to ')[1].split(' jar')[0];
-    // Find the jar index based on the jar name in the transaction description
-    const allJars = document.querySelectorAll('[data-jar-name]');
-    return Array.from(allJars).findIndex(jar => 
-      (jar as HTMLElement).dataset.jarName === jarName
-    );
+    return parseInt(jarName.split(' ')[0]) - 1; // Convert "Jar 1" to index 0, "Jar 2" to index 1, etc.
   };
 
   return (
