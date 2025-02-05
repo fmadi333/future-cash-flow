@@ -11,6 +11,54 @@ export const useAddTransaction = (
 ) => {
   const { toast } = useToast();
 
+  const createCreditCardPaymentTransaction = async (amount: number, date: string, creditCardName: string) => {
+    if (!user) return;
+
+    try {
+      console.log('Creating credit card payment transaction:', {
+        amount,
+        date,
+        creditCardName
+      });
+
+      const transaction: Transaction = {
+        id: uuidv4(),
+        date,
+        description: `Credit Card Payment - ${creditCardName}`,
+        amount: -Math.abs(amount), // Ensure it's negative as it's a payment
+        recurrence: 'none' as RecurrenceType,
+        balance: 0,
+        user_id: user.id,
+      };
+
+      const { error } = await supabase
+        .from('transactions')
+        .insert({
+          date: transaction.date,
+          description: transaction.description,
+          amount: transaction.amount,
+          recurrence: transaction.recurrence,
+          user_id: user.id,
+        });
+
+      if (error) {
+        console.error('Error creating credit card payment transaction:', error);
+        throw error;
+      }
+
+      await fetchTransactions();
+      
+      console.log('Credit card payment transaction created successfully');
+    } catch (error: any) {
+      console.error('Credit card payment transaction error:', error);
+      toast({
+        title: "Error creating credit card payment",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  };
+
   const handleAddTransaction = async (newTransaction: Omit<Transaction, 'id' | 'balance'>) => {
     if (!user) return;
 
@@ -45,6 +93,7 @@ export const useAddTransaction = (
           amount: t.amount,
           recurrence: t.recurrence,
           user_id: user.id,
+          jar_id: t.jar_id,
         })));
 
       if (error) {
@@ -108,5 +157,6 @@ export const useAddTransaction = (
   return {
     handleAddTransaction,
     handleInitialBalance,
+    createCreditCardPaymentTransaction,
   };
 };
