@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { TransactionForm } from '@/components/TransactionForm';
 import { TransactionList } from '@/components/TransactionList';
 import { Header } from '@/components/Header';
@@ -10,7 +10,6 @@ import { CreditCard } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { CreateCreditCardDialog } from '@/components/creditCard/CreateCreditCardDialog';
 import { useCreditCards } from '@/hooks/useCreditCards';
-import { format, addMonths } from 'date-fns';
 
 const CreditCardPage = () => {
   const {
@@ -24,43 +23,6 @@ const CreditCardPage = () => {
 
   const { jars } = useJars();
   const { creditCards, createCreditCard } = useCreditCards();
-
-  // Calculate monthly balances and create payment transactions
-  useEffect(() => {
-    const createMonthlyPayments = async () => {
-      if (!transactions.length || !creditCards.length) return;
-
-      // Group transactions by month
-      const monthlyBalances = transactions.reduce((acc, transaction) => {
-        const monthKey = format(new Date(transaction.date), 'yyyy-MM');
-        if (!acc[monthKey]) {
-          acc[monthKey] = 0;
-        }
-        acc[monthKey] += transaction.amount;
-        return acc;
-      }, {} as Record<string, number>);
-
-      // Create payment transactions for each month
-      Object.entries(monthlyBalances).forEach(([monthKey, balance]) => {
-        if (balance === 0) return;
-
-        const [year, month] = monthKey.split('-');
-        const paymentDate = `${year}-${month}-15`; // Set payment to 15th of each month
-        
-        // Only create future payments
-        if (new Date(paymentDate) > new Date()) {
-          handleAddTransaction({
-            date: paymentDate,
-            description: `Credit Card Payment - ${creditCards[0]?.name || 'Card'}`,
-            amount: -balance, // Negative amount as it's a payment
-            recurrence: 'none',
-          });
-        }
-      });
-    };
-
-    createMonthlyPayments();
-  }, [transactions, creditCards]);
 
   return (
     <div className="min-h-screen bg-gray-50">
