@@ -18,7 +18,9 @@ export const MonthGroup: React.FC<MonthGroupProps> = ({
   onDelete,
 }) => {
   const monthDate = new Date(transactions[0].date);
-  const lastTransaction = transactions[transactions.length - 1];
+
+  // Calculate month total by summing all transactions in the month
+  const monthTotal = transactions.reduce((sum, t) => sum + t.amount, 0);
 
   // Function to extract jar index from description
   const getJarIndex = (description: string) => {
@@ -43,14 +45,14 @@ export const MonthGroup: React.FC<MonthGroupProps> = ({
         <TransactionItem
           key={transaction.id}
           transaction={transaction}
-          isLastTransaction={transaction.id === lastTransaction.id}
+          isLastTransaction={transaction === transactions[transactions.length - 1]}
           onEdit={onEdit}
           onDelete={onDelete}
           jarIndex={getJarIndex(transaction.description)}
         />
       ))}
       
-      <MonthSummary balance={lastTransaction.balance} />
+      <MonthSummary balance={monthTotal} />
     </div>
   );
 };

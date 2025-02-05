@@ -14,7 +14,9 @@ export const MonthSummary: React.FC<MonthSummaryProps> = ({ balance }) => {
 
   return (
     <div className="text-right text-sm text-gray-600 pr-4">
-      Month-end balance: <span className="font-semibold text-blue-600">${formatAmount(balance)}</span>
+      Month total: <span className={`font-semibold ${balance >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+        ${formatAmount(balance)}
+      </span>
     </div>
   );
 };
