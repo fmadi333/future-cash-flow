@@ -16,6 +16,12 @@ export const useCreditCards = () => {
   const fetchCreditCards = async () => {
     try {
       console.log('Fetching credit cards...');
+      const { data: session } = await supabase.auth.getSession();
+      
+      if (!session.session?.user) {
+        throw new Error('No authenticated user');
+      }
+
       const { data, error } = await supabase
         .from('credit_cards')
         .select('*')
@@ -39,9 +45,18 @@ export const useCreditCards = () => {
 
   const createCreditCard = async (name: string) => {
     try {
+      const { data: session } = await supabase.auth.getSession();
+      
+      if (!session.session?.user) {
+        throw new Error('No authenticated user');
+      }
+
       const { data, error } = await supabase
         .from('credit_cards')
-        .insert([{ name }])
+        .insert([{ 
+          name,
+          user_id: session.session.user.id 
+        }])
         .select()
         .single();
 
