@@ -8,6 +8,8 @@ import { useJars } from '@/hooks/useJars';
 import { Button } from '@/components/ui/button';
 import { CreditCard } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { CreateCreditCardDialog } from '@/components/creditCard/CreateCreditCardDialog';
+import { useCreditCards } from '@/hooks/useCreditCards';
 
 const CreditCardPage = () => {
   const {
@@ -20,6 +22,7 @@ const CreditCardPage = () => {
   } = useTransactions();
 
   const { jars } = useJars();
+  const { creditCards, createCreditCard } = useCreditCards();
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -35,28 +38,38 @@ const CreditCardPage = () => {
             </Link>
           </div>
           
-          <div className="mt-6 sm:mt-8">
-            <FinancialMetrics transactions={transactions} />
-          </div>
-          
-          <div className="mb-6 sm:mb-8">
-            <TransactionForm 
-              onSubmit={handleAddTransaction}
-              jars={jars}
-            />
-          </div>
+          {creditCards.length === 0 ? (
+            <div className="mt-6 sm:mt-8 max-w-sm mx-auto">
+              <CreateCreditCardDialog onCreateCard={createCreditCard} />
+            </div>
+          ) : (
+            <>
+              <div className="mt-6 sm:mt-8">
+                <FinancialMetrics transactions={transactions} />
+              </div>
+              
+              <div className="mb-6 sm:mb-8">
+                <TransactionForm 
+                  onSubmit={handleAddTransaction}
+                  jars={jars}
+                />
+              </div>
+            </>
+          )}
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto px-4 pb-6 sm:pb-8">
-        <div className="bg-white rounded-lg shadow-sm p-4 sm:p-6">
-          <TransactionList
-            transactions={transactions}
-            onEdit={handleEditTransaction}
-            onDelete={handleDeleteTransaction}
-          />
+      {creditCards.length > 0 && (
+        <div className="max-w-4xl mx-auto px-4 pb-6 sm:pb-8">
+          <div className="bg-white rounded-lg shadow-sm p-4 sm:p-6">
+            <TransactionList
+              transactions={transactions}
+              onEdit={handleEditTransaction}
+              onDelete={handleDeleteTransaction}
+            />
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };
