@@ -2,7 +2,6 @@ import React from 'react';
 import { TransactionForm } from '@/components/TransactionForm';
 import { TransactionList } from '@/components/TransactionList';
 import { Header } from '@/components/Header';
-import { FinancialMetrics } from '@/components/transaction/FinancialMetrics';
 import { useTransactions } from '@/hooks/useTransactions';
 import { useJars } from '@/hooks/useJars';
 import { Button } from '@/components/ui/button';
@@ -43,18 +42,12 @@ const CreditCardPage = () => {
               <CreateCreditCardDialog onCreateCard={createCreditCard} />
             </div>
           ) : (
-            <>
-              <div className="mt-6 sm:mt-8">
-                <FinancialMetrics transactions={transactions} />
-              </div>
-              
-              <div className="mb-6 sm:mb-8">
-                <TransactionForm 
-                  onSubmit={handleAddTransaction}
-                  jars={jars}
-                />
-              </div>
-            </>
+            <div className="mb-6 sm:mb-8">
+              <TransactionForm 
+                onSubmit={handleAddTransaction}
+                jars={jars}
+              />
+            </div>
           )}
         </div>
       </div>
