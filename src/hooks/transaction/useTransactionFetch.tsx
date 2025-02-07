@@ -1,77 +1,43 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Transaction, RecurrenceType } from '@/types/transaction';
+import { Transaction } from '@/types/transaction';
 import { supabase } from '@/integrations/supabase/client';
-import { useToast } from '@/components/ui/use-toast';
+import { useToast } from '@/hooks/use-toast';
 
 export const useTransactionFetch = () => {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [hasInitialBalance, setHasInitialBalance] = useState(false);
+  const [hasInitialBalance, setHasInitialBalance] = useState(true);
   const [user, setUser] = useState<{ id: string } | null>(null);
   const { toast } = useToast();
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    checkUser();
-  }, []);
-
-  useEffect(() => {
-    if (user) {
-      fetchTransactions();
-    }
-  }, [user]);
-
-  const checkUser = async () => {
-    try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        navigate('/auth');
-        return;
-      }
-      setUser(user);
-    } catch (error: any) {
-      console.error('Error checking user:', error);
-      navigate('/auth');
-    }
-  };
-
-  const calculateBalances = (trans: Transaction[]): Transaction[] => {
-    const sortedTransactions = [...trans].sort((a, b) => 
-      new Date(a.date).getTime() - new Date(b.date).getTime()
-    );
-    
-    let runningBalance = 0;
-    return sortedTransactions.map((t) => {
-      runningBalance += t.amount;
-      return {
-        ...t,
-        balance: runningBalance
-      };
-    });
-  };
 
   const fetchTransactions = async () => {
-    if (!user) return;
-
     try {
+      console.log('Fetching transactions...');
+      const { data: session } = await supabase.auth.getSession();
+      
+      if (!session.session?.user) {
+        throw new Error('No authenticated user');
+      }
+
       const { data, error } = await supabase
         .from('transactions')
         .select('*')
+        .eq('user_id', session.session.user.id)
+        .is('jar_id', null) // Only get transactions not associated with jars
+        .not('credit_cards', { // Only get transactions where no credit card exists for the user
+          count: 'exact'
+        })
         .order('date', { ascending: true });
 
       if (error) throw error;
 
-      if (data && data.length > 0) {
-        const mappedTransactions = data.map(t => ({
-          ...t,
-          amount: Number(t.amount),
-          recurrence: t.recurrence as RecurrenceType,
-          balance: 0,
-        }));
-        setTransactions(calculateBalances(mappedTransactions));
-        setHasInitialBalance(true);
-      }
+      console.log('Fetched transactions:', data);
+      setTransactions(data || []);
+
+      // Check if there's an initial balance
+      const hasInitial = data?.some(t => t.description === 'Initial Balance');
+      setHasInitialBalance(hasInitial);
     } catch (error: any) {
+      console.error('Error fetching transactions:', error);
       toast({
         title: "Error fetching transactions",
         description: error.message,
@@ -80,12 +46,37 @@ export const useTransactionFetch = () => {
     }
   };
 
+  useEffect(() => {
+    const setupUser = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.user) {
+        setUser(session.user);
+        fetchTransactions();
+      }
+    };
+
+    setupUser();
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) {
+        setUser(session.user);
+        fetchTransactions();
+      } else {
+        setUser(null);
+        setTransactions([]);
+      }
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, []);
+
   return {
     transactions,
     hasInitialBalance,
     user,
-    setTransactions,
+    fetchTransactions,
     setHasInitialBalance,
-    fetchTransactions
   };
 };
