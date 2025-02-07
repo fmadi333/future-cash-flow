@@ -22,19 +22,27 @@ export const useTransactionFetch = () => {
         .from('transactions')
         .select('*')
         .eq('user_id', session.session.user.id)
-        .is('jar_id', null) // Only get transactions not associated with jars
-        .not('credit_cards', { // Only get transactions where no credit card exists for the user
-          count: 'exact'
-        })
+        .is('jar_id', null)
+        .not('credit_card_id', 'not.null') // Changed this filter to use credit_card_id
         .order('date', { ascending: true });
 
       if (error) throw error;
 
       console.log('Fetched transactions:', data);
-      setTransactions(data || []);
+      
+      // Calculate running balance for each transaction
+      const transactionsWithBalance = data?.map((t, index, array) => {
+        const previousBalance = index > 0 ? array[index - 1].balance : 0;
+        return {
+          ...t,
+          balance: previousBalance + t.amount
+        };
+      }) || [];
+
+      setTransactions(transactionsWithBalance);
 
       // Check if there's an initial balance
-      const hasInitial = data?.some(t => t.description === 'Initial Balance');
+      const hasInitial = transactionsWithBalance?.some(t => t.description === 'Initial Balance');
       setHasInitialBalance(hasInitial);
     } catch (error: any) {
       console.error('Error fetching transactions:', error);

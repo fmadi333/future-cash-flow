@@ -48,16 +48,24 @@ export const useTransactions = () => {
         .from('transactions')
         .select('*')
         .eq('user_id', session.session.user.id)
-        .is('jar_id', null) // Only get transactions not associated with jars
-        .exists('credit_cards', { // Only get transactions where a credit card exists for the user
-          count: 'exact'
-        })
+        .is('jar_id', null)
+        .not('credit_card_id', 'is.null') // Changed this filter to use credit_card_id
         .order('date', { ascending: true });
 
       if (error) throw error;
 
       console.log('Fetched credit card transactions:', data);
-      return data || [];
+      
+      // Calculate running balance for each transaction
+      const transactionsWithBalance = data?.map((t, index, array) => {
+        const previousBalance = index > 0 ? array[index - 1].balance : 0;
+        return {
+          ...t,
+          balance: previousBalance + t.amount
+        };
+      }) || [];
+
+      return transactionsWithBalance;
     } catch (error) {
       console.error('Error fetching credit card transactions:', error);
       return [];
