@@ -18,23 +18,10 @@ const CreditCardPage = () => {
     handleUpdateTransaction,
     handleDeleteTransaction,
     handleSignOut,
-    fetchCreditCardTransactions, // We'll add this to useTransactions
   } = useTransactions();
 
   const { jars } = useJars();
   const { creditCards, createCreditCard } = useCreditCards();
-
-  // Use credit card specific transactions
-  const [creditCardTransactions, setCreditCardTransactions] = React.useState([]);
-
-  React.useEffect(() => {
-    const loadCreditCardTransactions = async () => {
-      const transactions = await fetchCreditCardTransactions();
-      setCreditCardTransactions(transactions);
-    };
-    
-    loadCreditCardTransactions();
-  }, [fetchCreditCardTransactions]);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -69,7 +56,7 @@ const CreditCardPage = () => {
         <div className="max-w-4xl mx-auto px-4 pb-6 sm:pb-8">
           <div className="bg-white rounded-lg shadow-sm p-4 sm:p-6">
             <TransactionList
-              transactions={creditCardTransactions}
+              transactions={transactions}
               onEdit={handleEditTransaction}
               onDelete={handleDeleteTransaction}
             />

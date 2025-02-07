@@ -1,51 +1,77 @@
 import { useState, useEffect } from 'react';
-import { Transaction } from '@/types/transaction';
+import { useNavigate } from 'react-router-dom';
+import { Transaction, RecurrenceType } from '@/types/transaction';
 import { supabase } from '@/integrations/supabase/client';
-import { useToast } from '@/hooks/use-toast';
+import { useToast } from '@/components/ui/use-toast';
 
 export const useTransactionFetch = () => {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [hasInitialBalance, setHasInitialBalance] = useState(true);
+  const [hasInitialBalance, setHasInitialBalance] = useState(false);
   const [user, setUser] = useState<{ id: string } | null>(null);
   const { toast } = useToast();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    checkUser();
+  }, []);
+
+  useEffect(() => {
+    if (user) {
+      fetchTransactions();
+    }
+  }, [user]);
+
+  const checkUser = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        navigate('/auth');
+        return;
+      }
+      setUser(user);
+    } catch (error: any) {
+      console.error('Error checking user:', error);
+      navigate('/auth');
+    }
+  };
+
+  const calculateBalances = (trans: Transaction[]): Transaction[] => {
+    const sortedTransactions = [...trans].sort((a, b) => 
+      new Date(a.date).getTime() - new Date(b.date).getTime()
+    );
+    
+    let runningBalance = 0;
+    return sortedTransactions.map((t) => {
+      runningBalance += t.amount;
+      return {
+        ...t,
+        balance: runningBalance
+      };
+    });
+  };
 
   const fetchTransactions = async () => {
-    try {
-      console.log('Fetching transactions...');
-      const { data: session } = await supabase.auth.getSession();
-      
-      if (!session.session?.user) {
-        throw new Error('No authenticated user');
-      }
+    if (!user) return;
 
+    try {
       const { data, error } = await supabase
         .from('transactions')
         .select('*')
-        .eq('user_id', session.session.user.id)
-        .is('jar_id', null)
-        .not('credit_card_id', 'not.null') // Changed this filter to use credit_card_id
         .order('date', { ascending: true });
 
       if (error) throw error;
 
-      console.log('Fetched transactions:', data);
-      
-      // Calculate running balance for each transaction
-      const transactionsWithBalance = data?.map((t, index, array) => {
-        const previousBalance = index > 0 ? array[index - 1].balance : 0;
-        return {
+      if (data && data.length > 0) {
+        const mappedTransactions = data.map(t => ({
           ...t,
-          balance: previousBalance + t.amount
-        };
-      }) || [];
-
-      setTransactions(transactionsWithBalance);
-
-      // Check if there's an initial balance
-      const hasInitial = transactionsWithBalance?.some(t => t.description === 'Initial Balance');
-      setHasInitialBalance(hasInitial);
+          amount: Number(t.amount),
+          recurrence: t.recurrence as RecurrenceType,
+          balance: 0,
+        }));
+        setTransactions(calculateBalances(mappedTransactions));
+        setHasInitialBalance(true);
+      }
     } catch (error: any) {
-      console.error('Error fetching transactions:', error);
       toast({
         title: "Error fetching transactions",
         description: error.message,
@@ -54,37 +80,12 @@ export const useTransactionFetch = () => {
     }
   };
 
-  useEffect(() => {
-    const setupUser = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session?.user) {
-        setUser(session.user);
-        fetchTransactions();
-      }
-    };
-
-    setupUser();
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session?.user) {
-        setUser(session.user);
-        fetchTransactions();
-      } else {
-        setUser(null);
-        setTransactions([]);
-      }
-    });
-
-    return () => {
-      subscription.unsubscribe();
-    };
-  }, []);
-
   return {
     transactions,
     hasInitialBalance,
     user,
-    fetchTransactions,
+    setTransactions,
     setHasInitialBalance,
+    fetchTransactions
   };
 };
