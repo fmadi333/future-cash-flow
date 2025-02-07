@@ -18,6 +18,7 @@ export const MonthGroup: React.FC<MonthGroupProps> = ({
   onDelete,
 }) => {
   const monthDate = new Date(transactions[0].date);
+  const lastTransaction = transactions[transactions.length - 1];
 
   // Calculate month total by summing all transactions in the month
   const monthTotal = transactions.reduce((sum, t) => sum + t.amount, 0);
@@ -52,7 +53,11 @@ export const MonthGroup: React.FC<MonthGroupProps> = ({
         />
       ))}
       
-      <MonthSummary balance={monthTotal} />
+      <MonthSummary 
+        monthTotal={monthTotal} 
+        cumulativeTotal={lastTransaction.balance}
+        showCumulative={true}
+      />
     </div>
   );
 };
