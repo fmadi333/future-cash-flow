@@ -10,4 +10,5 @@ export interface Transaction {
   balance: number;
   created_at?: string;
   jar_id?: string;
+  credit_card_id?: string | null;
 }

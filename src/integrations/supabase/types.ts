@@ -58,6 +58,7 @@ export type Database = {
         Row: {
           amount: number
           created_at: string
+          credit_card_id: string | null
           date: string
           description: string
           id: string
@@ -68,6 +69,7 @@ export type Database = {
         Insert: {
           amount: number
           created_at?: string
+          credit_card_id?: string | null
           date: string
           description: string
           id?: string
@@ -78,6 +80,7 @@ export type Database = {
         Update: {
           amount?: number
           created_at?: string
+          credit_card_id?: string | null
           date?: string
           description?: string
           id?: string
@@ -86,6 +89,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "transactions_credit_card_id_fkey"
+            columns: ["credit_card_id"]
+            isOneToOne: false
+            referencedRelation: "credit_cards"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "transactions_jar_id_fkey"
             columns: ["jar_id"]

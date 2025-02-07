@@ -22,6 +22,7 @@ export const useAddTransaction = (
         id: uuidv4(),
         balance: 0,
         user_id: user.id,
+        credit_card_id: null // Explicitly set to null for main account transactions
       };
 
       let transactionsToInsert: Transaction[];
@@ -45,6 +46,8 @@ export const useAddTransaction = (
           amount: t.amount,
           recurrence: t.recurrence,
           user_id: user.id,
+          credit_card_id: null, // Explicitly set to null for main account transactions
+          jar_id: t.jar_id
         })));
 
       if (error) {
@@ -80,6 +83,8 @@ export const useAddTransaction = (
         amount: transaction.amount,
         recurrence: 'none' as RecurrenceType,
         user_id: user.id,
+        credit_card_id: null, // Explicitly set to null for main account transactions
+        jar_id: transaction.jar_id
       };
 
       const { error } = await supabase

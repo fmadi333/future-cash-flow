@@ -54,14 +54,21 @@ export const useTransactionFetch = () => {
     if (!user) return;
 
     try {
+      console.log('Fetching main account transactions...');
       const { data, error } = await supabase
         .from('transactions')
         .select('*')
+        .eq('user_id', user.id)
+        .is('credit_card_id', null)
         .order('date', { ascending: true });
 
-      if (error) throw error;
+      if (error) {
+        console.error('Error fetching transactions:', error);
+        throw error;
+      }
 
       if (data && data.length > 0) {
+        console.log('Fetched transactions:', data);
         const mappedTransactions = data.map(t => ({
           ...t,
           amount: Number(t.amount),
@@ -70,8 +77,13 @@ export const useTransactionFetch = () => {
         }));
         setTransactions(calculateBalances(mappedTransactions));
         setHasInitialBalance(true);
+      } else {
+        console.log('No transactions found');
+        setTransactions([]);
+        setHasInitialBalance(false);
       }
     } catch (error: any) {
+      console.error('Error in fetchTransactions:', error);
       toast({
         title: "Error fetching transactions",
         description: error.message,
