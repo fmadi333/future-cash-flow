@@ -7,7 +7,8 @@ import { generateRecurringTransactions } from '@/utils/transactionUtils';
 export const useAddTransaction = (
   user: { id: string } | null,
   fetchTransactions: () => Promise<void>,
-  setHasInitialBalance: (value: boolean) => void
+  setHasInitialBalance: (value: boolean) => void,
+  creditCardId?: string
 ) => {
   const { toast } = useToast();
 
@@ -22,7 +23,7 @@ export const useAddTransaction = (
         id: uuidv4(),
         balance: 0,
         user_id: user.id,
-        credit_card_id: null // Explicitly set to null for main account transactions
+        credit_card_id: creditCardId || null
       };
 
       let transactionsToInsert: Transaction[];
@@ -46,7 +47,7 @@ export const useAddTransaction = (
           amount: t.amount,
           recurrence: t.recurrence,
           user_id: user.id,
-          credit_card_id: null, // Explicitly set to null for main account transactions
+          credit_card_id: creditCardId || null,
           jar_id: t.jar_id
         })));
 
@@ -83,7 +84,7 @@ export const useAddTransaction = (
         amount: transaction.amount,
         recurrence: 'none' as RecurrenceType,
         user_id: user.id,
-        credit_card_id: null, // Explicitly set to null for main account transactions
+        credit_card_id: creditCardId || null,
         jar_id: transaction.jar_id
       };
 

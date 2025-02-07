@@ -6,11 +6,12 @@ import { useTransactions } from '@/hooks/useTransactions';
 import { useJars } from '@/hooks/useJars';
 import { Button } from '@/components/ui/button';
 import { CreditCard } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { CreateCreditCardDialog } from '@/components/creditCard/CreateCreditCardDialog';
 import { useCreditCards } from '@/hooks/useCreditCards';
 
 const CreditCardPage = () => {
+  const { creditCardId } = useParams();
   const {
     transactions,
     handleAddTransaction,
@@ -18,7 +19,7 @@ const CreditCardPage = () => {
     handleUpdateTransaction,
     handleDeleteTransaction,
     handleSignOut,
-  } = useTransactions();
+  } = useTransactions(creditCardId); // Pass creditCardId to useTransactions
 
   const { jars } = useJars();
   const { creditCards, createCreditCard } = useCreditCards();

@@ -6,22 +6,26 @@ import { useDeleteTransaction } from './mutations/useDeleteTransaction';
 export const useTransactionMutations = (
   user: { id: string } | null,
   fetchTransactions: () => Promise<void>,
-  setHasInitialBalance: (value: boolean) => void
+  setHasInitialBalance: (value: boolean) => void,
+  creditCardId?: string
 ) => {
   const { handleAddTransaction, handleInitialBalance } = useAddTransaction(
     user,
     fetchTransactions,
-    setHasInitialBalance
+    setHasInitialBalance,
+    creditCardId
   );
 
   const { handleUpdateTransaction } = useUpdateTransaction(
     user,
-    fetchTransactions
+    fetchTransactions,
+    creditCardId
   );
 
   const { handleDeleteTransaction } = useDeleteTransaction(
     user,
-    fetchTransactions
+    fetchTransactions,
+    creditCardId
   );
 
   return {

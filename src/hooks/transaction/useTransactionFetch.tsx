@@ -50,17 +50,26 @@ export const useTransactionFetch = () => {
     });
   };
 
-  const fetchTransactions = async () => {
+  const fetchTransactions = async (creditCardId?: string) => {
     if (!user) return;
 
     try {
-      console.log('Fetching main account transactions...');
-      const { data, error } = await supabase
+      console.log('Fetching transactions for:', creditCardId ? 'credit card' : 'main account');
+      let query = supabase
         .from('transactions')
         .select('*')
         .eq('user_id', user.id)
-        .is('credit_card_id', null)
         .order('date', { ascending: true });
+
+      // If creditCardId is provided, fetch transactions for that credit card
+      // Otherwise, fetch main account transactions (where credit_card_id is null)
+      if (creditCardId) {
+        query = query.eq('credit_card_id', creditCardId);
+      } else {
+        query = query.is('credit_card_id', null);
+      }
+
+      const { data, error } = await query;
 
       if (error) {
         console.error('Error fetching transactions:', error);
