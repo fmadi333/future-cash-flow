@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Transaction } from '@/types/transaction';
 import { useTransactionFetch } from './transaction/useTransactionFetch';
 import { useTransactionMutations } from './transaction/useTransactionMutations';
@@ -19,7 +19,7 @@ export const useTransactions = (creditCardId?: string) => {
     handleInitialBalance,
     handleUpdateTransaction,
     handleDeleteTransaction,
-  } = useTransactionMutations(user, () => fetchTransactions(creditCardId), setHasInitialBalance, creditCardId);
+  } = useTransactionMutations(user, fetchTransactions, creditCardId);
 
   const { handleSignOut } = useAuth();
 
@@ -28,7 +28,7 @@ export const useTransactions = (creditCardId?: string) => {
     if (user) {
       fetchTransactions(creditCardId);
     }
-  }, [creditCardId, user]);
+  }, [creditCardId, user, fetchTransactions]);
 
   const handleEditTransaction = (transaction: Transaction | null) => {
     console.log('Editing transaction:', transaction);
