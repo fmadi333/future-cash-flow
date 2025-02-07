@@ -5,25 +5,21 @@ import { useDeleteTransaction } from './mutations/useDeleteTransaction';
 
 export const useTransactionMutations = (
   user: { id: string } | null,
-  fetchTransactions: () => Promise<void>,
-  creditCardId?: string
+  fetchTransactions: () => Promise<void>
 ) => {
   const { handleAddTransaction, handleInitialBalance } = useAddTransaction(
     user,
-    fetchTransactions,
-    creditCardId
+    fetchTransactions
   );
 
   const { handleUpdateTransaction } = useUpdateTransaction(
     user,
-    fetchTransactions,
-    creditCardId
+    fetchTransactions
   );
 
   const { handleDeleteTransaction } = useDeleteTransaction(
     user,
-    fetchTransactions,
-    creditCardId
+    fetchTransactions
   );
 
   return {

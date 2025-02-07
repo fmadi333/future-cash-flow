@@ -7,7 +7,6 @@ import { useEffect, useState } from "react";
 import { supabase } from "./integrations/supabase/client";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
-import CreditCard from "./pages/CreditCard";
 
 const queryClient = new QueryClient();
 
@@ -48,16 +47,6 @@ const App = () => {
               element={
                 session ? (
                   <Index />
-                ) : (
-                  <Navigate to="/auth" replace />
-                )
-              }
-            />
-            <Route
-              path="/credit-card"
-              element={
-                session ? (
-                  <CreditCard />
                 ) : (
                   <Navigate to="/auth" replace />
                 )

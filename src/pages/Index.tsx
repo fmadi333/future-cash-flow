@@ -7,9 +7,6 @@ import { FinancialMetrics } from '@/components/transaction/FinancialMetrics';
 import { useTransactions } from '@/hooks/useTransactions';
 import { JarsList } from '@/components/jars/JarsList';
 import { useJars } from '@/hooks/useJars';
-import { Button } from '@/components/ui/button';
-import { CreditCard } from 'lucide-react';
-import { Link } from 'react-router-dom';
 
 const Index = () => {
   const {
@@ -44,15 +41,7 @@ const Index = () => {
     <div className="min-h-screen bg-gray-50">
       <div className="sticky top-0 z-10 bg-gray-50 shadow-sm">
         <div className="max-w-4xl mx-auto px-4 py-4 sm:py-8">
-          <div className="flex justify-between items-center">
-            <Header onSignOut={handleSignOut} />
-            <Link to="/credit-card">
-              <Button variant="outline" className="gap-2">
-                <CreditCard className="h-4 w-4" />
-                Credit Card
-              </Button>
-            </Link>
-          </div>
+          <Header onSignOut={handleSignOut} />
           
           <div className="mt-6 sm:mt-8">
             <FinancialMetrics transactions={transactions} />
