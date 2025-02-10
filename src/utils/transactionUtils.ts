@@ -1,3 +1,4 @@
+
 import { Transaction } from "@/types/transaction";
 
 const isValidDate = (year: number, month: number, day: number): boolean => {
@@ -17,11 +18,17 @@ export const generateRecurringTransactions = (
 ): Transaction[] => {
   console.log('Generating recurring transactions for base date:', baseTransaction.date);
   
-  const transactions: Transaction[] = [{
+  // Start from today's date
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  
+  // Only include base transaction if it's today or in the future
+  const baseDate = new Date(baseTransaction.date);
+  const transactions: Transaction[] = baseDate >= today ? [{
     ...baseTransaction,
     id: crypto.randomUUID(),
     date: baseTransaction.date
-  }];
+  }] : [];
 
   if (baseTransaction.recurrence === 'none') {
     return transactions;
@@ -30,58 +37,60 @@ export const generateRecurringTransactions = (
   const [year, month, day] = baseTransaction.date.split('-').map(Number);
   console.log('Base transaction date components:', { year, month, day });
 
-  for (let i = 1; i < monthsAhead; i++) {
+  // Calculate end date (18 months from today)
+  const endDate = new Date(today);
+  endDate.setMonth(endDate.getMonth() + monthsAhead);
+
+  // For calculating next dates, start from either the base date or today, whichever is later
+  const startDate = baseDate < today ? today : baseDate;
+  
+  // Generate future dates until reaching 18 months from today
+  let currentDate = new Date(startDate);
+  while (currentDate < endDate) {
     let nextDate: string;
 
     switch (baseTransaction.recurrence) {
       case 'weekly': {
-        const targetDate = new Date(Date.UTC(year, month - 1, day + (i * 7)));
-        nextDate = targetDate.toISOString().split('T')[0];
+        currentDate.setDate(currentDate.getDate() + 7);
+        nextDate = currentDate.toISOString().split('T')[0];
         break;
       }
       case 'biweekly': {
-        const targetDate = new Date(Date.UTC(year, month - 1, day + (i * 14)));
-        nextDate = targetDate.toISOString().split('T')[0];
+        currentDate.setDate(currentDate.getDate() + 14);
+        nextDate = currentDate.toISOString().split('T')[0];
         break;
       }
       case 'monthly': {
-        const targetMonth = month - 1 + i;
-        const targetYear = year + Math.floor(targetMonth / 12);
-        const adjustedMonth = (targetMonth % 12) + 1;
+        currentDate.setMonth(currentDate.getMonth() + 1);
         
-        // Check if the day exists in the target month
-        const lastDayOfMonth = getLastDayOfMonth(targetYear, adjustedMonth);
+        // Handle month-end cases
+        const targetYear = currentDate.getFullYear();
+        const targetMonth = currentDate.getMonth() + 1;
+        const lastDayOfMonth = getLastDayOfMonth(targetYear, targetMonth);
         const targetDay = Math.min(day, lastDayOfMonth);
         
-        const monthStr = String(adjustedMonth).padStart(2, '0');
-        const dayStr = String(targetDay).padStart(2, '0');
-        
-        nextDate = `${targetYear}-${monthStr}-${dayStr}`;
+        currentDate.setDate(targetDay);
+        nextDate = currentDate.toISOString().split('T')[0];
         
         console.log('Generated monthly date:', {
           originalDate: baseTransaction.date,
           targetYear,
-          adjustedMonth,
+          targetMonth,
           targetDay,
           nextDate
         });
         break;
       }
       case 'yearly': {
-        // For yearly recurrence, we need to check if it's February 29th
-        const targetYear = year + i;
-        let targetDay = day;
+        currentDate.setFullYear(currentDate.getFullYear() + 1);
         
-        // If it's February and the day is greater than 28
-        if (month === 2 && day > 28) {
-          // Check if it's a leap year
-          const lastDayOfFeb = getLastDayOfMonth(targetYear, 2);
-          targetDay = Math.min(day, lastDayOfFeb);
+        // Handle February 29th
+        if (currentDate.getMonth() + 1 === 2 && day > 28) {
+          const lastDayOfFeb = getLastDayOfMonth(currentDate.getFullYear(), 2);
+          currentDate.setDate(Math.min(day, lastDayOfFeb));
         }
         
-        const monthStr = String(month).padStart(2, '0');
-        const dayStr = String(targetDay).padStart(2, '0');
-        nextDate = `${targetYear}-${monthStr}-${dayStr}`;
+        nextDate = currentDate.toISOString().split('T')[0];
         break;
       }
       default:
