@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { TransactionForm } from '@/components/TransactionForm';
 import { TransactionList } from '@/components/TransactionList';
@@ -7,6 +8,7 @@ import { FinancialMetrics } from '@/components/transaction/FinancialMetrics';
 import { useTransactions } from '@/hooks/useTransactions';
 import { JarsList } from '@/components/jars/JarsList';
 import { useJars } from '@/hooks/useJars';
+import { format } from 'date-fns';
 
 const Index = () => {
   const {
@@ -22,6 +24,30 @@ const Index = () => {
   } = useTransactions();
 
   const { jars, createJar } = useJars();
+  const [currentDate, setCurrentDate] = React.useState(new Date());
+
+  // Update date at midnight
+  React.useEffect(() => {
+    const updateDate = () => setCurrentDate(new Date());
+    
+    // Calculate time until next midnight
+    const now = new Date();
+    const tomorrow = new Date(now);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setHours(0, 0, 0, 0);
+    const timeUntilMidnight = tomorrow.getTime() - now.getTime();
+
+    // Set initial timeout to update at midnight
+    const timeout = setTimeout(() => {
+      updateDate();
+      // After first update, set interval to update every 24 hours
+      setInterval(updateDate, 24 * 60 * 60 * 1000);
+    }, timeUntilMidnight);
+
+    return () => {
+      clearTimeout(timeout);
+    };
+  }, []);
 
   const handleTransferToJar = (amount: number, jarId: string, jarName: string) => {
     handleAddTransaction({
@@ -43,6 +69,10 @@ const Index = () => {
         <div className="max-w-4xl mx-auto px-4 py-4 sm:py-8">
           <Header onSignOut={handleSignOut} />
           
+          <div className="text-center text-gray-600 mt-4 mb-2">
+            {format(currentDate, 'EEEE, MMMM d, yyyy')}
+          </div>
+
           <div className="mt-6 sm:mt-8">
             <FinancialMetrics transactions={transactions} />
           </div>
