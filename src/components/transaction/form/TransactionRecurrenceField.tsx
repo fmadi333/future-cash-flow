@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -24,6 +25,7 @@ export const TransactionRecurrenceField: React.FC<TransactionRecurrenceFieldProp
           <SelectItem value="weekly">Weekly</SelectItem>
           <SelectItem value="biweekly">Biweekly</SelectItem>
           <SelectItem value="monthly">Monthly</SelectItem>
+          <SelectItem value="quarterly">Quarterly</SelectItem>
           <SelectItem value="yearly">Yearly</SelectItem>
         </SelectContent>
       </Select>

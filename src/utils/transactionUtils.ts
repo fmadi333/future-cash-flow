@@ -81,6 +81,27 @@ export const generateRecurringTransactions = (
         });
         break;
       }
+      case 'quarterly': {
+        currentDate.setMonth(currentDate.getMonth() + 3);
+        
+        // Handle month-end cases for quarterly
+        const targetYear = currentDate.getFullYear();
+        const targetMonth = currentDate.getMonth() + 1;
+        const lastDayOfMonth = getLastDayOfMonth(targetYear, targetMonth);
+        const targetDay = Math.min(day, lastDayOfMonth);
+        
+        currentDate.setDate(targetDay);
+        nextDate = currentDate.toISOString().split('T')[0];
+        
+        console.log('Generated quarterly date:', {
+          originalDate: baseTransaction.date,
+          targetYear,
+          targetMonth,
+          targetDay,
+          nextDate
+        });
+        break;
+      }
       case 'yearly': {
         currentDate.setFullYear(currentDate.getFullYear() + 1);
         

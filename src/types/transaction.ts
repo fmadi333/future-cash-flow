@@ -1,4 +1,5 @@
-export type RecurrenceType = 'none' | 'weekly' | 'biweekly' | 'monthly' | 'yearly';
+
+export type RecurrenceType = 'none' | 'weekly' | 'biweekly' | 'monthly' | 'quarterly' | 'yearly';
 
 export interface Transaction {
   id: string;
