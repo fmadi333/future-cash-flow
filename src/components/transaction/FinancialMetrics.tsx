@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Transaction } from '@/types/transaction';
 import { format } from 'date-fns';
@@ -10,12 +11,29 @@ export const FinancialMetrics: React.FC<FinancialMetricsProps> = ({ transactions
   const metrics = React.useMemo(() => {
     if (!transactions.length) return null;
 
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    // Filter transactions to only include those after today
+    const futureTransactions = transactions.filter(transaction => {
+      const transactionDate = new Date(transaction.date);
+      return transactionDate > today;
+    });
+
+    if (futureTransactions.length === 0) {
+      return {
+        highest: { balance: 0, date: today.toISOString().split('T')[0] },
+        lowest: { balance: 0, date: today.toISOString().split('T')[0] },
+        average: 0,
+      };
+    }
+
     let highest = { balance: -Infinity, date: '' };
     let lowest = { balance: Infinity, date: '' };
     let sum = 0;
     let count = 0;
 
-    transactions.forEach((transaction) => {
+    futureTransactions.forEach((transaction) => {
       // Update highest balance
       if (transaction.balance > highest.balance) {
         highest = {
