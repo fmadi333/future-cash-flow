@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BarChart2, PiggyBank, Swap } from 'lucide-react';
+import { BarChart2, PiggyBank, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export const Home = () => {
@@ -53,7 +53,7 @@ export const Home = () => {
           <div className="bg-white p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow">
             <div className="flex flex-col items-center text-center space-y-4">
               <div className="bg-purple-100 p-3 rounded-full">
-                <Swap className="h-8 w-8 text-purple-600" />
+                <LogOut className="h-8 w-8 text-purple-600 transform rotate-90" />
               </div>
               <h2 className="text-xl font-semibold">Transfers</h2>
               <p className="text-gray-600">Make transfers between accounts and jars</p>
