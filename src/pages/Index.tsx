@@ -64,20 +64,20 @@ const Index = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="sticky top-0 z-10 bg-gray-50 shadow-sm">
-        <div className="max-w-4xl mx-auto px-2 py-2 sm:px-4 sm:py-4">
+    <div className="min-h-screen bg-gray-50 flex flex-col">
+      <div className="sticky top-0 z-10 bg-gray-50 shadow-sm" style={{ maxHeight: '33vh' }}>
+        <div className="max-w-4xl mx-auto px-2 py-1 sm:px-4 sm:py-2">
           <Header onSignOut={handleSignOut} />
           
-          <div className="text-center text-gray-600 mt-2 text-sm">
-            {format(currentDate, 'EEEE, MMMM d, yyyy')}
+          <div className="text-center text-gray-600 mt-1 text-xs">
+            {format(currentDate, 'MMM d, yyyy')}
           </div>
 
-          <div className="mt-4">
+          <div className="mt-2">
             <FinancialMetrics transactions={transactions} />
           </div>
 
-          <div className="mt-4">
+          <div className="mt-2">
             <JarsList 
               jars={jars} 
               onCreateJar={createJar}
@@ -85,7 +85,7 @@ const Index = () => {
             />
           </div>
           
-          <div className="mb-4">
+          <div className="mt-2">
             <TransactionForm 
               onSubmit={editingTransaction ? handleUpdateTransaction : handleAddTransaction}
               initialData={editingTransaction}
@@ -96,8 +96,8 @@ const Index = () => {
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto px-2 pb-4 sm:px-4 sm:pb-6">
-        <div className="bg-white rounded-lg shadow-sm p-2 sm:p-4">
+      <div className="flex-1 max-w-4xl mx-auto px-2 pb-4 sm:px-4 sm:pb-6 overflow-y-auto">
+        <div className="bg-white rounded-lg shadow-sm p-2">
           <TransactionList
             transactions={transactions}
             onEdit={handleEditTransaction}

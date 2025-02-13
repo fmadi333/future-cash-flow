@@ -34,22 +34,12 @@ export const FinancialMetrics: React.FC<FinancialMetricsProps> = ({ transactions
     let count = 0;
 
     futureTransactions.forEach((transaction) => {
-      // Update highest balance
       if (transaction.balance > highest.balance) {
-        highest = {
-          balance: transaction.balance,
-          date: transaction.date,
-        };
+        highest = { balance: transaction.balance, date: transaction.date };
       }
-
-      // Update lowest balance
       if (transaction.balance < lowest.balance) {
-        lowest = {
-          balance: transaction.balance,
-          date: transaction.date,
-        };
+        lowest = { balance: transaction.balance, date: transaction.date };
       }
-
       sum += transaction.balance;
       count++;
     });
@@ -71,27 +61,27 @@ export const FinancialMetrics: React.FC<FinancialMetricsProps> = ({ transactions
   };
 
   const formatDate = (dateString: string) => {
-    return format(new Date(dateString), 'MMM d, yyyy');
+    return format(new Date(dateString), 'MMM d');
   };
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-      <div className="p-4 bg-white rounded-lg shadow-sm space-y-1">
-        <div className="text-sm text-gray-500">Highest Balance</div>
-        <div className="font-semibold text-green-600">${formatAmount(metrics.highest.balance)}</div>
-        <div className="text-xs text-gray-400">{formatDate(metrics.highest.date)}</div>
+    <div className="grid grid-cols-3 gap-2">
+      <div className="p-2 bg-white rounded-lg shadow-sm space-y-0.5">
+        <div className="text-xs text-gray-500">Highest</div>
+        <div className="font-semibold text-green-600 text-sm">${formatAmount(metrics.highest.balance)}</div>
+        <div className="text-[10px] text-gray-400">{formatDate(metrics.highest.date)}</div>
       </div>
       
-      <div className="p-4 bg-white rounded-lg shadow-sm space-y-1">
-        <div className="text-sm text-gray-500">Lowest Balance</div>
-        <div className="font-semibold text-red-600">${formatAmount(metrics.lowest.balance)}</div>
-        <div className="text-xs text-gray-400">{formatDate(metrics.lowest.date)}</div>
+      <div className="p-2 bg-white rounded-lg shadow-sm space-y-0.5">
+        <div className="text-xs text-gray-500">Lowest</div>
+        <div className="font-semibold text-red-600 text-sm">${formatAmount(metrics.lowest.balance)}</div>
+        <div className="text-[10px] text-gray-400">{formatDate(metrics.lowest.date)}</div>
       </div>
       
-      <div className="p-4 bg-white rounded-lg shadow-sm space-y-1">
-        <div className="text-sm text-gray-500">Average Balance</div>
-        <div className="font-semibold text-blue-600">${formatAmount(metrics.average)}</div>
-        <div className="text-xs text-gray-400">Over next 18 months</div>
+      <div className="p-2 bg-white rounded-lg shadow-sm space-y-0.5">
+        <div className="text-xs text-gray-500">Average</div>
+        <div className="font-semibold text-blue-600 text-sm">${formatAmount(metrics.average)}</div>
+        <div className="text-[10px] text-gray-400">18mo avg</div>
       </div>
     </div>
   );
