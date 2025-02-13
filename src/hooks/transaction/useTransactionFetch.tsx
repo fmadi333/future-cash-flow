@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Transaction, RecurrenceType } from '@/types/transaction';
 import { supabase } from '@/integrations/supabase/client';
@@ -11,19 +11,13 @@ export const useTransactionFetch = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
 
-  useEffect(() => {
-    checkUser();
-  }, []);
-
-  useEffect(() => {
-    if (user) {
-      fetchTransactions();
-    }
-  }, [user]);
-
-  const checkUser = async () => {
+  const checkUser = useCallback(async () => {
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { user }, error } = await supabase.auth.getUser();
+      if (error) {
+        console.error('Error checking user:', error);
+        throw error;
+      }
       if (!user) {
         navigate('/auth');
         return;
@@ -31,9 +25,17 @@ export const useTransactionFetch = () => {
       setUser(user);
     } catch (error: any) {
       console.error('Error checking user:', error);
-      navigate('/auth');
+      if (error.status === 403 || error.message?.includes('session')) {
+        const { error: signOutError } = await supabase.auth.signOut();
+        if (signOutError) console.error('Error signing out:', signOutError);
+        navigate('/auth');
+      }
     }
-  };
+  }, [navigate]);
+
+  useEffect(() => {
+    checkUser();
+  }, [checkUser]);
 
   const calculateBalances = (trans: Transaction[]): Transaction[] => {
     const sortedTransactions = [...trans].sort((a, b) => 
@@ -50,7 +52,7 @@ export const useTransactionFetch = () => {
     });
   };
 
-  const fetchTransactions = async (creditCardId?: string) => {
+  const fetchTransactions = useCallback(async (creditCardId?: string) => {
     if (!user) return;
 
     try {
@@ -61,8 +63,6 @@ export const useTransactionFetch = () => {
         .eq('user_id', user.id)
         .order('date', { ascending: true });
 
-      // If creditCardId is provided, fetch transactions for that credit card
-      // Otherwise, fetch main account transactions (where credit_card_id is null)
       if (creditCardId) {
         query = query.eq('credit_card_id', creditCardId);
       } else {
@@ -73,6 +73,9 @@ export const useTransactionFetch = () => {
 
       if (error) {
         console.error('Error fetching transactions:', error);
+        if (error.status === 403 || error.message?.includes('session')) {
+          await checkUser(); // Recheck user session on auth errors
+        }
         throw error;
       }
 
@@ -99,7 +102,13 @@ export const useTransactionFetch = () => {
         variant: "destructive",
       });
     }
-  };
+  }, [user, checkUser, toast]);
+
+  useEffect(() => {
+    if (user) {
+      fetchTransactions();
+    }
+  }, [user, fetchTransactions]);
 
   return {
     transactions,
