@@ -1,3 +1,4 @@
+
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Transaction, RecurrenceType } from '@/types/transaction';
@@ -25,7 +26,7 @@ export const useTransactionFetch = () => {
       setUser(user);
     } catch (error: any) {
       console.error('Error checking user:', error);
-      if (error.status === 403 || error.message?.includes('session')) {
+      if (error?.message?.includes('session')) {
         const { error: signOutError } = await supabase.auth.signOut();
         if (signOutError) console.error('Error signing out:', signOutError);
         navigate('/auth');
@@ -73,7 +74,7 @@ export const useTransactionFetch = () => {
 
       if (error) {
         console.error('Error fetching transactions:', error);
-        if (error.status === 403 || error.message?.includes('session')) {
+        if (error.message?.includes('session')) {
           await checkUser(); // Recheck user session on auth errors
         }
         throw error;

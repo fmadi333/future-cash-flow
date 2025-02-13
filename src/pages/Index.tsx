@@ -65,7 +65,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
-      <div className="sticky top-0 z-10 bg-gray-50 shadow-sm" style={{ maxHeight: '33vh' }}>
+      <div className="sticky top-0 z-10 bg-gray-50" style={{ maxHeight: '33vh' }}>
         <div className="max-w-4xl mx-auto px-2 py-1 sm:px-4 sm:py-2">
           <Header onSignOut={handleSignOut} />
           
@@ -96,7 +96,7 @@ const Index = () => {
         </div>
       </div>
 
-      <div className="flex-1 max-w-4xl mx-auto px-2 pb-4 sm:px-4 sm:pb-6 overflow-y-auto">
+      <div className="flex-1 max-w-4xl mx-auto w-full px-2 pb-4 sm:px-4 sm:pb-6">
         <div className="bg-white rounded-lg shadow-sm p-2">
           <TransactionList
             transactions={transactions}
