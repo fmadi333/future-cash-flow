@@ -65,7 +65,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
-      <div className="sticky top-0 z-10 bg-gray-50" style={{ maxHeight: '33vh' }}>
+      <div className="bg-gray-50">
         <div className="max-w-4xl mx-auto px-2 py-1 sm:px-4 sm:py-2">
           <Header onSignOut={handleSignOut} />
           
@@ -84,15 +84,17 @@ const Index = () => {
               onTransferToJar={handleTransferToJar}
             />
           </div>
-          
-          <div className="mt-2">
-            <TransactionForm 
-              onSubmit={editingTransaction ? handleUpdateTransaction : handleAddTransaction}
-              initialData={editingTransaction}
-              onCancel={editingTransaction ? () => handleEditTransaction(null) : undefined}
-              jars={jars}
-            />
-          </div>
+        </div>
+      </div>
+
+      <div className="sticky top-0 z-10 bg-gray-50 shadow-sm">
+        <div className="max-w-4xl mx-auto px-2 py-1 sm:px-4 sm:py-2">
+          <TransactionForm 
+            onSubmit={editingTransaction ? handleUpdateTransaction : handleAddTransaction}
+            initialData={editingTransaction}
+            onCancel={editingTransaction ? () => handleEditTransaction(null) : undefined}
+            jars={jars}
+          />
         </div>
       </div>
 
