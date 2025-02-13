@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -32,24 +33,24 @@ export const JarCard: React.FC<JarCardProps> = ({
 
   return (
     <div 
-      className="p-4 rounded-lg border border-blue-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+      className="p-3 rounded-lg border border-blue-200 bg-white shadow-sm hover:shadow-md transition-shadow"
       style={{ backgroundColor }}
       data-jar-name={jar.name}
     >
-      <div className="flex justify-between items-start mb-2">
-        <h3 className="font-medium text-gray-900">{jar.name}</h3>
+      <div className="flex justify-between items-start mb-1">
+        <h3 className="font-medium text-sm text-gray-900">{jar.name}</h3>
         {jar.balance === 0 && (
           <Button
             variant="ghost"
             size="icon"
             onClick={() => onDeleteJar(jar.id, jar.balance)}
-            className="h-6 w-6 -mt-1 -mr-1"
+            className="h-5 w-5 -mt-1 -mr-1"
           >
-            <Trash2 className="h-4 w-4 text-gray-500 hover:text-red-500" />
+            <Trash2 className="h-3 w-3 text-gray-500 hover:text-red-500" />
           </Button>
         )}
       </div>
-      <p className="text-blue-600 font-bold mb-3">{formatAmount(jar.balance)}</p>
+      <p className="text-blue-600 font-bold text-sm mb-2">{formatAmount(jar.balance)}</p>
       
       <TransferDialog
         jarName={jar.name}

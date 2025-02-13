@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Transaction } from '@/types/transaction';
 import { format } from 'date-fns';
@@ -37,8 +38,8 @@ export const MonthGroup: React.FC<MonthGroupProps> = ({
   };
 
   return (
-    <div className="space-y-4">
-      <h2 className="text-xl font-semibold text-gray-800 sticky top-0 bg-white py-2 z-0">
+    <div className="space-y-2">
+      <h2 className="text-lg font-semibold text-gray-800 sticky top-0 bg-white py-2 z-0">
         {format(monthDate, 'MMMM yyyy')}
       </h2>
       

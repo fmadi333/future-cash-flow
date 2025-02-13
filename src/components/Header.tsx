@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { LogOut } from 'lucide-react';
@@ -8,10 +9,10 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ onSignOut }) => {
   return (
-    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-semibold mb-1 sm:mb-2">Cash Flow Forecast</h1>
-        <p className="text-sm sm:text-base text-gray-600">
+        <h1 className="text-xl sm:text-2xl font-semibold mb-0.5">Cash Flow Forecast</h1>
+        <p className="text-xs sm:text-sm text-gray-600">
           Track and forecast your cash flow for the next 18 months
         </p>
       </div>
@@ -19,8 +20,9 @@ export const Header: React.FC<HeaderProps> = ({ onSignOut }) => {
         variant="outline"
         onClick={onSignOut}
         className="gap-2 w-full sm:w-auto"
+        size="sm"
       >
-        <LogOut className="h-4 w-4" />
+        <LogOut className="h-3 w-3" />
         Sign Out
       </Button>
     </div>

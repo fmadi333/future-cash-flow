@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Transaction } from '@/types/transaction';
 import { format } from 'date-fns';
@@ -59,48 +60,48 @@ export const TransactionItem: React.FC<TransactionItemProps> = ({
   return (
     <div
       className={cn(
-        "flex flex-col sm:flex-row sm:items-center justify-between p-4 bg-white rounded-lg shadow-sm border border-blue-200 transition-all hover:shadow-md gap-3 sm:gap-4"
+        "flex flex-col sm:flex-row sm:items-center justify-between p-2 bg-white rounded-lg shadow-sm border border-blue-200 transition-all hover:shadow-md gap-2"
       )}
       style={style}
     >
       <div className="flex-1 min-w-0">
-        <div className="flex flex-wrap items-center gap-2 sm:gap-4">
-          <span className="text-sm text-gray-500">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs text-gray-500">
             {format(new Date(transaction.date), 'MMM d, yyyy')}
           </span>
-          <span className="text-xs sm:text-sm px-2 py-1 bg-gray-100 rounded-full">
+          <span className="text-xs px-1.5 py-0.5 bg-gray-100 rounded-full">
             {transaction.recurrence !== 'none' ? transaction.recurrence : 'one-time'}
           </span>
           {isJarTransfer && (
-            <span className="text-xs sm:text-sm px-2 py-1 bg-blue-100 text-blue-700 rounded-full">
+            <span className="text-xs px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded-full">
               Jar Transfer
             </span>
           )}
         </div>
-        <p className="mt-1 text-sm font-medium truncate">{transaction.description}</p>
+        <p className="mt-0.5 text-sm font-medium truncate">{transaction.description}</p>
       </div>
-      <div className="flex items-center justify-between sm:justify-end gap-4">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+      <div className="flex items-center justify-between sm:justify-end gap-2">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
           <span
             className={cn(
-              "text-right tabular-nums",
+              "text-right tabular-nums text-sm",
               transaction.amount >= 0 ? "text-green-600" : "text-red-600"
             )}
           >
             {transaction.amount >= 0 ? '+' : ''}
             ${formatAmount(Math.abs(transaction.amount))}
           </span>
-          <span className="text-right font-bold tabular-nums text-blue-600">
+          <span className="text-right font-bold tabular-nums text-blue-600 text-sm">
             ${formatAmount(transaction.balance)}
           </span>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-1">
           {isJarTransfer ? (
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <div className="h-8 w-8 flex items-center justify-center text-gray-400">
-                    <Lock className="h-4 w-4" />
+                  <div className="h-6 w-6 flex items-center justify-center text-gray-400">
+                    <Lock className="h-3 w-3" />
                   </div>
                 </TooltipTrigger>
                 <TooltipContent>
@@ -114,9 +115,9 @@ export const TransactionItem: React.FC<TransactionItemProps> = ({
                 variant="ghost"
                 size="icon"
                 onClick={() => onEdit(transaction)}
-                className="h-8 w-8"
+                className="h-6 w-6"
               >
-                <Edit2 className="h-4 w-4" />
+                <Edit2 className="h-3 w-3" />
               </Button>
               {transaction.recurrence !== 'none' ? (
                 <AlertDialog>
@@ -124,9 +125,9 @@ export const TransactionItem: React.FC<TransactionItemProps> = ({
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 text-red-600"
+                      className="h-6 w-6 text-red-600"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="h-3 w-3" />
                     </Button>
                   </AlertDialogTrigger>
                   <AlertDialogContent>
@@ -157,9 +158,9 @@ export const TransactionItem: React.FC<TransactionItemProps> = ({
                   variant="ghost"
                   size="icon"
                   onClick={() => handleDelete(false)}
-                  className="h-8 w-8 text-red-600"
+                  className="h-6 w-6 text-red-600"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-3 w-3" />
                 </Button>
               )}
             </>
