@@ -87,7 +87,7 @@ const Index = () => {
             <div className="p-2 bg-white rounded-lg shadow-sm space-y-0.5 ring-2 ring-blue-200">
               <div className="text-xs text-gray-500">Today</div>
               <div className="font-bold text-blue-600 text-sm">
-                ${getCurrentBalance().toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                ${Math.round(getCurrentBalance()).toLocaleString('en-US')}
               </div>
               <div className="text-[10px] text-gray-400">{format(currentDate, 'MMM d, yyyy')}</div>
             </div>

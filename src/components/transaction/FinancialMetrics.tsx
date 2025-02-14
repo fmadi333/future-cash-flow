@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Transaction } from '@/types/transaction';
 import { format } from 'date-fns';
@@ -14,7 +13,6 @@ export const FinancialMetrics: React.FC<FinancialMetricsProps> = ({ transactions
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    // Filter transactions to only include those after today
     const futureTransactions = transactions.filter(transaction => {
       const transactionDate = new Date(transaction.date);
       return transactionDate > today;
@@ -54,10 +52,7 @@ export const FinancialMetrics: React.FC<FinancialMetricsProps> = ({ transactions
   if (!metrics) return null;
 
   const formatAmount = (amount: number) => {
-    return amount.toLocaleString('en-US', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    });
+    return Math.round(amount).toLocaleString('en-US');
   };
 
   const formatDate = (dateString: string) => {
