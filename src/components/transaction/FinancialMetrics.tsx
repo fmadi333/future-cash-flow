@@ -61,7 +61,7 @@ export const FinancialMetrics: React.FC<FinancialMetricsProps> = ({ transactions
   };
 
   const formatDate = (dateString: string) => {
-    return format(new Date(dateString), 'MMM d');
+    return format(new Date(dateString), 'MMM d, yyyy');
   };
 
   return (

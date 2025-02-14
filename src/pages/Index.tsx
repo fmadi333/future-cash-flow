@@ -89,7 +89,7 @@ const Index = () => {
               <div className="font-bold text-blue-600 text-sm">
                 ${getCurrentBalance().toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </div>
-              <div className="text-[10px] text-gray-400">{format(currentDate, 'MMM d')}</div>
+              <div className="text-[10px] text-gray-400">{format(currentDate, 'MMM d, yyyy')}</div>
             </div>
 
             <div className="col-span-3">
