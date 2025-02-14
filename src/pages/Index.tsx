@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { TransactionForm } from '@/components/TransactionForm';
 import { TransactionList } from '@/components/TransactionList';
@@ -82,15 +83,18 @@ const Index = () => {
         <div className="max-w-4xl mx-auto px-2 py-1 sm:px-4 sm:py-2">
           <Header onSignOut={handleSignOut} />
           
-          <div className="text-center text-gray-600 mt-1 text-xs flex items-center justify-center gap-2">
-            <span>{format(currentDate, 'MMM d, yyyy')}</span>
-            <span className="font-semibold">
-              ${getCurrentBalance().toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-            </span>
-          </div>
+          <div className="grid grid-cols-4 gap-2 mt-2">
+            <div className="p-2 bg-white rounded-lg shadow-sm space-y-0.5 ring-2 ring-blue-200">
+              <div className="text-xs text-gray-500">Today</div>
+              <div className="font-bold text-blue-600 text-sm">
+                ${getCurrentBalance().toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </div>
+              <div className="text-[10px] text-gray-400">{format(currentDate, 'MMM d')}</div>
+            </div>
 
-          <div className="mt-2">
-            <FinancialMetrics transactions={transactions} />
+            <div className="col-span-3">
+              <FinancialMetrics transactions={transactions} />
+            </div>
           </div>
 
           <div className="mt-2">
