@@ -58,6 +58,20 @@ const Index = () => {
     });
   };
 
+  const getCurrentBalance = () => {
+    if (!transactions.length) return 0;
+    
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    // Filter transactions up to today and calculate the sum
+    const currentBalance = transactions
+      .filter(t => new Date(t.date) <= today)
+      .reduce((sum, t) => sum + t.amount, 0);
+    
+    return currentBalance;
+  };
+
   if (!hasInitialBalance) {
     return <InitialBalanceForm onSubmit={handleInitialBalance} jars={jars} />;
   }
@@ -68,8 +82,11 @@ const Index = () => {
         <div className="max-w-4xl mx-auto px-2 py-1 sm:px-4 sm:py-2">
           <Header onSignOut={handleSignOut} />
           
-          <div className="text-center text-gray-600 mt-1 text-xs">
-            {format(currentDate, 'MMM d, yyyy')}
+          <div className="text-center text-gray-600 mt-1 text-xs flex items-center justify-center gap-2">
+            <span>{format(currentDate, 'MMM d, yyyy')}</span>
+            <span className="font-semibold">
+              ${getCurrentBalance().toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </span>
           </div>
 
           <div className="mt-2">
