@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { TransactionForm } from '@/components/TransactionForm';
 import { TransactionList } from '@/components/TransactionList';
@@ -65,7 +64,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
-      <div className="bg-gray-50">
+      <div className="fixed top-0 left-0 right-0 z-10 bg-gray-50">
         <div className="max-w-4xl mx-auto px-2 py-1 sm:px-4 sm:py-2">
           <Header onSignOut={handleSignOut} />
           
@@ -84,21 +83,19 @@ const Index = () => {
               onTransferToJar={handleTransferToJar}
             />
           </div>
+
+          <div className="mt-2 bg-gray-50 border-b">
+            <TransactionForm 
+              onSubmit={editingTransaction ? handleUpdateTransaction : handleAddTransaction}
+              initialData={editingTransaction}
+              onCancel={editingTransaction ? () => handleEditTransaction(null) : undefined}
+              jars={jars}
+            />
+          </div>
         </div>
       </div>
 
-      <div className="sticky top-0 z-10 bg-gray-50 shadow-sm">
-        <div className="max-w-4xl mx-auto px-2 py-1 sm:px-4 sm:py-2">
-          <TransactionForm 
-            onSubmit={editingTransaction ? handleUpdateTransaction : handleAddTransaction}
-            initialData={editingTransaction}
-            onCancel={editingTransaction ? () => handleEditTransaction(null) : undefined}
-            jars={jars}
-          />
-        </div>
-      </div>
-
-      <div className="flex-1 max-w-4xl mx-auto w-full px-2 pb-4 sm:px-4 sm:pb-6">
+      <div className="flex-1 max-w-4xl mx-auto w-full px-2 pb-4 sm:px-4 sm:pb-6" style={{ marginTop: "calc(100vh - 70vh)" }}>
         <div className="bg-white rounded-lg shadow-sm p-2">
           <TransactionList
             transactions={transactions}
