@@ -1,3 +1,4 @@
+
 import React from 'react';
 import {
   Dialog,
@@ -9,7 +10,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { PlusCircle } from 'lucide-react';
 
 interface TransferDialogProps {
   jarName: string;
@@ -33,12 +33,12 @@ export const TransferDialog: React.FC<TransferDialogProps> = ({
       <DialogTrigger asChild>
         <Button 
           variant="outline" 
-          size="sm" 
-          className="w-full"
+          size="icon"
+          className="h-10 w-10 rounded-full border-2 border-green-500 bg-white hover:bg-white hover:border-green-600 p-0 relative"
           onClick={() => onOpenChange(true)}
         >
-          <PlusCircle className="h-4 w-4 mr-2" />
-          Add Money
+          <span className="text-black font-medium text-sm">+/-</span>
+          <span className="absolute text-green-500 font-bold text-lg" style={{ top: '45%', left: '50%', transform: 'translate(-50%, -50%)' }}>$</span>
         </Button>
       </DialogTrigger>
       <DialogContent>
