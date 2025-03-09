@@ -31,7 +31,11 @@ export const CreateJarDialog: React.FC<CreateJarDialogProps> = ({ onCreateJar })
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm">
+        <Button 
+          variant="outline" 
+          size="sm"
+          className="border-green-500 hover:border-green-600"
+        >
           <Plus className="h-4 w-4 mr-2" />
           Create Savings Goal
         </Button>

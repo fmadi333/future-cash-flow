@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -110,7 +111,11 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" className="w-full gap-2">
+        <Button 
+          variant="outline" 
+          size="sm"
+          className="w-full gap-2 border-green-500 hover:border-green-600"
+        >
           <PlusCircle className="h-4 w-4" />
           {isInitialBalance ? 'Set Initial Balance' : 'Add Transaction'}
         </Button>
