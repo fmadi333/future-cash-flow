@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -44,22 +45,22 @@ export const TransferToJarForm: React.FC<TransferToJarFormProps> = ({ onSubmit, 
       <DialogTrigger asChild>
         <Button variant="outline" className="w-full gap-2 mb-2">
           <PiggyBank className="h-4 w-4" />
-          Savings Jar Transfers
+          Savings Goal Transfers
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Transfer to Savings Jar</DialogTitle>
+          <DialogTitle>Transfer to Savings Goal</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="jar">Select Jar</Label>
+            <Label htmlFor="jar">Select Goal</Label>
             <Select
               value={selectedJarId}
               onValueChange={setSelectedJarId}
             >
               <SelectTrigger id="jar">
-                <SelectValue placeholder="Select a jar" />
+                <SelectValue placeholder="Select a goal" />
               </SelectTrigger>
               <SelectContent>
                 {jars.map((jar) => (
