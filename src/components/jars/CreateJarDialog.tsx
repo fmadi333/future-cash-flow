@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -32,21 +33,21 @@ export const CreateJarDialog: React.FC<CreateJarDialogProps> = ({ onCreateJar })
       <DialogTrigger asChild>
         <Button variant="outline" size="sm">
           <Plus className="h-4 w-4 mr-2" />
-          New Jar
+          Create Savings Goal
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Create New Savings Jar</DialogTitle>
+          <DialogTitle>Create New Savings Goal</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input
-            placeholder="Enter jar name"
+            placeholder="Enter goal name"
             value={newJarName}
             onChange={(e) => setNewJarName(e.target.value)}
           />
           <Button type="submit" className="w-full">
-            Create Jar
+            Create Goal
           </Button>
         </form>
       </DialogContent>
