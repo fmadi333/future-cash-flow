@@ -37,10 +37,7 @@ export const TransferDialog: React.FC<TransferDialogProps> = ({
           className="h-10 w-10 rounded-full border-2 border-green-500 bg-white hover:bg-white hover:border-green-600 p-0 relative"
           onClick={() => onOpenChange(true)}
         >
-          <div className="flex items-center justify-center gap-0.5">
-            <span className="text-black font-medium text-sm">+/-</span>
-            <span className="text-green-500 font-bold text-lg">$</span>
-          </div>
+          <span className="text-green-500 font-bold text-lg">$</span>
         </Button>
       </DialogTrigger>
       <DialogContent>
