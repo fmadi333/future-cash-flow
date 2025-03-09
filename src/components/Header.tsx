@@ -19,10 +19,10 @@ export const Header: React.FC<HeaderProps> = ({ onSignOut }) => {
       <Button
         variant="outline"
         onClick={onSignOut}
+        className="gap-2 w-full sm:w-auto"
         size="sm"
-        className="border-green-500 hover:border-green-600 w-auto"
       >
-        <LogOut className="h-4 w-4 mr-2" />
+        <LogOut className="h-3 w-3" />
         Sign Out
       </Button>
     </div>
